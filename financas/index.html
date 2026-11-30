@@ -232,7 +232,7 @@ label .auto{font-weight:600;color:var(--acc);text-transform:none;margin-left:6px
    Os dados ficam SÓ neste aparelho (localStorage + IndexedDB). O código não
    contém nenhum dado pessoal: tudo entra pelo app ou pelo arquivo de backup.
    ===================================================================== */
-var VER_NOVA=0,APP_VER=83, APP_DATE='29/11/2026', KEY='finH_estado_v1', KEY_ATUAL='finH_estado_v1', PREVIA=0;
+var VER_NOVA=0,APP_VER=84, APP_DATE='30/11/2026', KEY='finH_estado_v1', KEY_ATUAL='finH_estado_v1', PREVIA=0;
 /* ===== Hudson 14/11/2026: o app refeito virou o principal ("não tem nem comparação").
    Uma vez só: se você mexeu na prévia depois de copiar e NÃO mexeu aqui depois disso, o que fez na prévia vem junto
    (o que estava aqui fica guardado em finH_estado_v1_antes_novo). Se mexeu nos dois, vale o daqui e a prévia fica guardada. ===== */
@@ -379,7 +379,8 @@ function contaPai(P){var ref=cartaoPai(),its=[],bases=[];
 function paiDaFatura(cid,X){var ref=cartaoPai(),f=S.faturas[cid+'|'+X]||{},tb=f.pai!=null,o={};
  if(tb&&f.pai>0){var p0=_mesPaiFat(ref,cid,X);o[p0]=(o[p0]||0)+f.pai}
  itensFatura(cid,X).forEach(function(i){if(!i.pai||(tb&&i.l&&i.l.imp))return;var P=_mesPaiIt(ref,cid,X,i);o[P]=(o[P]||0)+arredPai(i.v)});return o}
-function textoPai(P){var ref=cartaoPai(),ms=[];for(var i=0;i<36;i++){var cp=contaPai(addM(P,i));if(cp.total>0)ms.push(cp)}
+/* v84 (Hudson 30/11): mês que ele já devolveu inteiro não vai no texto */
+function textoPai(P){var ref=cartaoPai(),ms=[];for(var i=0;i<36;i++){var cp=contaPai(addM(P,i));if(cp.total>0&&cp.resta>0)ms.push(cp)}
  var R=function(v){return 'R$ '+Math.round(v/100).toLocaleString('pt-BR')},longo=ms.length>12;
  var L=['*Cartão Hudson Todo dia '+(ref?(+ref.vence||1):24)+'*',''];
  ms.forEach(function(x){var n=MESES[+x.P.slice(5,7)-1];n=n.charAt(0).toUpperCase()+n.slice(1)+(longo?'/'+x.P.slice(2,4):'');
@@ -1950,7 +1951,23 @@ function abrirUsarHoje(){var r=rankCartoes();
   '<div class="lbBox"><span>Pular cartão com menos de</span><div class="lbOps">'+[3000,5000,10000,30000].map(function(v){return '<button class="'+(limBaixo()===v?'on':'')+'" onclick="setLimBaixo('+v+')">'+c2s(v).replace(',00','')+'</button>'}).join('')+'</div>'+
   '<div class="lbOut"><input id="lbOutro" class="money" inputmode="decimal" placeholder="outro valor"><button onclick="limBaixoOutro()">OK</button></div></div>'+
   '<div class="card cn">'+r.map(_rkLinha).join('')+'</div><button class="btn sec" onclick="fechar();CT=\'limites\';go(\'cartoes\')">Ver os limites de todos os cartões</button><button class="btn sec" onclick="fechar()">Fechar</button>')}
-function segCT(){return '<div class="seg">'+[['faturas','Faturas'],['limites','Limites']].map(function(o){return '<button class="'+(CT===o[0]?'on':'')+'" onclick="CT=\''+o[0]+'\';render()">'+o[1]+'</button>'}).join('')+'</div>'}
+/* v84 (Hudson 30/11): aba PAI — todas as compras do pai, juntando todos os cartões, mês a mês (cada mês = a conta
+   que ele devolve no vencimento do Itaú). Compras novas aparecem uma a uma (com a parcela, ex. 3/10); o que já estava
+   na fatura antes do app aparece como "valor antigo informado". Mês já devolvido inteiro fica fora do texto do WhatsApp. */
+function _paiInicio(){var t=hoje(),P=ymOf(t);for(var i=-6;i<0;i++){var x=addM(P,i),cp=contaPai(x);if(cp.total>0&&cp.resta>0)return x}
+ var cp0=contaPai(P);return (cp0.vence<t&&cp0.resta<=0)?addM(P,1):P}
+function vPai(){var h=segCT(),P0=_paiInicio(),ms=[];for(var i=0;i<36;i++){var cp=contaPai(addM(P0,i));if(cp.total>0)ms.push(cp)}
+ var falta=soma(ms,function(x){return x.resta}),ref=cartaoPai();
+ h+='<div class="limH"><div class="lb">Seu pai ainda vai devolver</div><div class="val">'+c2s(falta)+'</div><div class="limS"><span>'+ms.filter(function(x){return x.resta>0}).length+' meses · todo dia '+(ref?(+ref.vence||24):24)+'</span><span>'+(ref?'segue o '+esc(ref.nome):'')+'</span></div></div>';
+ h+=ms.some(function(x){return x.resta>0})?'<button class="btn" onclick="copiarPai(\''+P0+'\')">📋 Copiar para o seu pai</button>':'';
+ if(!ms.length)return h+'<div class="card"><div class="empty">Nenhuma compra do seu pai daqui para frente.</div></div>';
+ ms.forEach(function(cp){var st=cp.resta<=0?'<b class="pos">devolvido ✓</b>':cp.rec>0?'devolveu '+c2s(cp.rec)+' · falta <b>'+c2s(cp.resta)+'</b>':'a receber';
+  var linhas=cp.its.map(function(o){var i=o.i;return '<div class="row tap" onclick="abrirLanc(\''+i.l.id+'\')"><div class="g"><div class="t">'+esc(i.nome)+(i.n>1?' <span class="pill">'+i.i+'/'+i.n+'</span>':'')+'</div><div class="s">'+esc(dlab(i.data))+' · 💳 '+esc(o.c.nome)+'</div></div><div class="v">'+c2s(o.v)+'</div></div>'}).join('')+
+   cp.bases.map(function(b){return '<div class="row tap" onclick="abrirFatura(\''+b.c.id+'\',\''+b.ym+'\')"><div class="g"><div class="t">Valor antigo informado</div><div class="s">já estava na fatura '+esc(b.c.nome)+' de '+esc(mesNome(b.ym))+'</div></div><div class="v">'+c2s(b.v)+'</div></div>'}).join('');
+  h+=secN(esc(mesNome(cp.P).replace(/^./,function(c){return c.toUpperCase()}))+' · vence '+esc(dcurto(cp.vence)),
+   '<div class="row tap" onclick="abrirContaPai(\''+cp.P+'\')"><div class="g"><div class="t">Total do mês</div><div class="s">'+st+'</div></div><div class="v" style="font-size:19px">'+c2s(cp.total)+'</div></div>'+linhas)});
+ return h}
+function segCT(){return '<div class="seg">'+[['faturas','Faturas'],['limites','Limites'],['pai','Pai']].map(function(o){return '<button class="'+(CT===o[0]?'on':'')+'" onclick="CT=\''+o[0]+'\';render()">'+o[1]+'</button>'}).join('')+'</div>'}
 function vLimites(){var J=limitesJuntos(),h=segCT();
  if(J.lim>0){var pu=Math.min(100,Math.max(0,J.uso/J.lim*100));
   h+='<div class="limH"><div class="lb">Livre em todos os cartões</div><div class="val">'+c2s(J.disp)+'</div><div class="limBar"><i style="width:'+pu.toFixed(1)+'%"></i></div><div class="limS"><span>usado '+c2s(J.uso)+' · '+Math.round(pu)+'%</span><span>limite total '+c2s(J.lim)+'</span></div>'+
@@ -2045,7 +2062,7 @@ function vAgenda(){if(['tudo','entradas','saidas'].indexOf(AG)<0)AG='tudo';
  return h}
 
 /* ---------- CARTÕES ---------- */
-function vCartoes(){if(CT==='limites'&&viv(S.cartoes).length)return vLimites();var h=segCT()+mnav(),cs=viv(S.cartoes);
+function vCartoes(){if(CT==='limites'&&viv(S.cartoes).length)return vLimites();if(CT==='pai')return vPai();var h=segCT()+mnav(),cs=viv(S.cartoes);
  if(!cs.length)return h+'<div class="card"><div class="empty">Nenhum cartão.</div><button class="btn" onclick="abrirCartao()">Cadastrar cartão</button></div>';
  var tot=0;h+=cardClass();
  var pagT=0,resT=0;cs.forEach(function(c){var x=fatura(c.id,M),L=limiteCartao(c);tot+=x.valor;pagT+=Math.min(x.pago,x.valor);resT+=x.resta;
