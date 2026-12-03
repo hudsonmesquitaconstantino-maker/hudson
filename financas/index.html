@@ -131,8 +131,12 @@ nav#tabs #fab:active .plus{transform:scale(.92)}
 #ov.open{display:flex}
 #sheet{background:var(--bg);width:100%;max-height:calc(var(--vvh,100dvh) - 18px);overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;touch-action:pan-y;will-change:transform;border-radius:22px 22px 0 0;padding:10px 16px calc(env(safe-area-inset-bottom) + 18px);-webkit-overflow-scrolling:touch;animation:up .22s ease-out}
 @keyframes up{from{transform:translateY(30px);opacity:.4}to{transform:none;opacity:1}}
-#sheet .grab{width:40px;height:5px;border-radius:3px;background:var(--line);margin:2px auto 10px}
-#sheet .grabArea{margin:-10px -16px 0;padding:10px 16px 2px;touch-action:none;cursor:grab}
+#sheet .grab{width:40px;height:5px;border-radius:3px;background:var(--line);margin:0 auto}
+/* v85: barra do topo fica sempre à vista (mesmo rolando) com ✕ para fechar e ‹ Voltar quando veio de outra janela */
+#sheet .grabArea{position:sticky;top:-10px;z-index:5;margin:-10px -16px 4px;padding:8px 16px 0;height:44px;box-sizing:border-box;background:var(--bg);touch-action:none;cursor:grab;border-radius:22px 22px 0 0}
+#sheet .shX{position:absolute;right:12px;top:8px;width:32px;height:32px;border:0;border-radius:50%;background:var(--card);color:var(--tx2);font:600 15px -apple-system,system-ui,sans-serif;display:flex;align-items:center;justify-content:center;box-shadow:var(--sh);padding:0;-webkit-tap-highlight-color:transparent}
+#sheet .shV{position:absolute;left:10px;top:8px;height:32px;border:0;border-radius:16px;background:transparent;color:var(--acc);font:600 16px -apple-system,system-ui,sans-serif;padding:0 8px;-webkit-tap-highlight-color:transparent}
+#sheet .shX:active,#sheet .shV:active{opacity:.6}
 html.ovOn,html.ovOn body{overflow:hidden!important;overscroll-behavior:none}
 #sheet h3{font-size:21px;margin:4px 0 4px;letter-spacing:-.3px}
 .f{margin:12px 0}
@@ -232,7 +236,7 @@ label .auto{font-weight:600;color:var(--acc);text-transform:none;margin-left:6px
    Os dados ficam SÓ neste aparelho (localStorage + IndexedDB). O código não
    contém nenhum dado pessoal: tudo entra pelo app ou pelo arquivo de backup.
    ===================================================================== */
-var VER_NOVA=0,APP_VER=84, APP_DATE='30/11/2026', KEY='finH_estado_v1', KEY_ATUAL='finH_estado_v1', PREVIA=0;
+var VER_NOVA=0,APP_VER=85, APP_DATE='03/12/2026', KEY='finH_estado_v1', KEY_ATUAL='finH_estado_v1', PREVIA=0;
 /* ===== Hudson 14/11/2026: o app refeito virou o principal ("não tem nem comparação").
    Uma vez só: se você mexeu na prévia depois de copiar e NÃO mexeu aqui depois disso, o que fez na prévia vem junto
    (o que estava aqui fica guardado em finH_estado_v1_antes_novo). Se mexeu nos dois, vale o daqui e a prévia fica guardada. ===== */
@@ -1281,7 +1285,7 @@ function nomeMeio(l){var c=conta(l.meio),k=c?null:cartao(l.meio);var s=c?c.nome:
    para a fatura, no mesmo ponto em que você estava, e não para a tela de Cartões. */
 var PILHA=[];
 function filho(fn,a,b){var sh=document.getElementById('sheet');PILHA.push({fn:function(){window[fn](a,b)},top:sh.scrollTop});if(PILHA.length>6)PILHA.shift()}
-function abrir(h){var sh=document.getElementById('sheet'),ov=document.getElementById('ov');if(!ov.classList.contains('open'))PILHA=[];sh.style.transform='';sh.innerHTML='<div class="grabArea"><div class="grab"></div></div>'+h;if(!ov.classList.contains('open'))folhaTrava(true);ov.classList.add('open');sh.scrollTop=0;
+function abrir(h){var sh=document.getElementById('sheet'),ov=document.getElementById('ov');if(!ov.classList.contains('open'))PILHA=[];sh.style.transform='';sh.innerHTML='<div class="grabArea"><div class="grab"></div>'+(PILHA.length?'<button class="shV" onclick="fechar()">‹ Voltar</button>':'')+'<button class="shX" onclick="fecharTudo()" aria-label="Fechar">✕</button></div>'+h;if(!ov.classList.contains('open'))folhaTrava(true);ov.classList.add('open');sh.scrollTop=0;
  if(PILHA.length)[].forEach.call(sh.querySelectorAll('button.btn.sec'),function(b){if(/^(Fechar|Cancelar)$/.test(b.textContent.trim()))b.textContent='‹ Voltar'})}
 function fecharTudo(){PILHA=[];fechar()}
 function fechar(){var ov=document.getElementById('ov');try{var ae=document.activeElement;if(ae&&ae!==document.body&&ae.blur)ae.blur()}catch(e){}setTimeout(function(){try{if(window.__tecladoUpd)window.__tecladoUpd()}catch(e){}},30);if(!ov.classList.contains('open'))return;
@@ -1290,7 +1294,8 @@ function fechar(){var ov=document.getElementById('ov');try{var ae=document.activ
    • a página de trás não rola nem "puxa" junto quando você arrasta dentro da janela;
    • rolar para cima e para baixo dentro da janela funciona em qualquer ponto, inclusive no começo e no fim;
    • com o teclado aberto, a janela fica na área visível (não some atrás do teclado) e o campo fica à vista;
-   • arrastar a barrinha do topo para baixo fecha a janela. */
+   • arrastar a barrinha do topo para baixo fecha a janela; v85: puxar para baixo em QUALQUER ponto da janela,
+     quando ela já está no começo, também fecha (igual ao iPhone); o ✕ do topo fica sempre à vista. */
 var _folhaY=0;
 function folhaTrava(on){var b=document.body,de=document.documentElement;
  if(de.classList.contains('af')){de.classList.toggle('ovOn',!!on);return} /* moldura fixa: o corpo já é fixo e só o miolo rola */
@@ -1301,14 +1306,20 @@ function folhaTrava(on){var b=document.body,de=document.documentElement;
  function medidas(){if(!vv)return;de.style.setProperty('--vvh',Math.round(vv.height)+'px');de.style.setProperty('--vvt',Math.round(vv.offsetTop)+'px')}
  if(vv){vv.addEventListener('resize',medidas);vv.addEventListener('scroll',medidas);medidas()}
  /* arrasto: dentro da janela só ela rola; fora dela (fundo escuro) nada rola */
- var y0=0,top0=0,puxa=false,dy=0;
- sh.addEventListener('touchstart',function(e){y0=e.touches[0].clientY;dy=0;puxa=!!(e.target.closest&&e.target.closest('.grabArea'));
-  if(!puxa){var max=sh.scrollHeight-sh.clientHeight;if(max>0){if(sh.scrollTop<=0)sh.scrollTop=1;else if(sh.scrollTop>=max)sh.scrollTop=max-1}}},{passive:true});
+ var y0=0,dy=0,t0=0,modo='',barra=false,topo=false,base=0;
+ function campoRola(el){while(el&&el!==sh){if(el.scrollHeight>el.clientHeight+1&&/(auto|scroll)/.test(getComputedStyle(el).overflowY))return el.scrollTop>0;el=el.parentElement}return false}
+ sh.addEventListener('touchstart',function(e){if(e.touches.length>1){modo='rola';return}
+  y0=e.touches[0].clientY;dy=0;t0=Date.now();modo='';barra=!!(e.target.closest&&e.target.closest('.grabArea'));
+  var ae=document.activeElement;topo=sh.scrollTop<=0&&!campoRola(e.target)&&!(ae&&sh.contains(ae)&&/^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName)); /* digitando: puxar não fecha (não perde o que digitou) */
+  /* no fim da lista: não deixa o arrasto "vazar" para a página de trás */
+  if(!barra){var max=sh.scrollHeight-sh.clientHeight;if(max>0&&sh.scrollTop>=max)sh.scrollTop=max-1}},{passive:true});
  sh.addEventListener('touchmove',function(e){var y=e.touches[0].clientY;dy=y-y0;
-  if(puxa){e.preventDefault();sh.style.transition='none';sh.style.transform='translateY('+Math.max(0,dy)+'px)';return}
+  if(!modo){if(barra)modo='puxa';else if(topo&&dy>8){modo='puxa';base=dy}else if(Math.abs(dy)>8)modo='rola'}
+  if(modo==='puxa'){e.preventDefault();sh.style.transition='none';sh.style.transform='translateY('+Math.max(0,dy-base)+'px)';return}
   if(sh.scrollHeight<=sh.clientHeight+1)e.preventDefault()},{passive:false});
- sh.addEventListener('touchend',function(){if(!puxa)return;puxa=false;sh.style.transition='transform .2s ease-out';
-  if(dy>110){sh.style.transform='translateY(100%)';setTimeout(function(){sh.style.transition='';fechar()},190)}else{sh.style.transform='';setTimeout(function(){sh.style.transition=''},210)}});
+ function solta(){if(modo!=='puxa'){modo='';return}modo='';var d=dy-base,v=d/Math.max(1,Date.now()-t0);sh.style.transition='transform .2s ease-out';
+  if(d>110||(d>45&&v>.5)){sh.style.transform='translateY(100%)';setTimeout(function(){sh.style.transition='';fechar()},190)}else{sh.style.transform='';setTimeout(function(){sh.style.transition=''},210)}}
+ sh.addEventListener('touchend',solta);sh.addEventListener('touchcancel',solta);
  ov.addEventListener('touchmove',function(e){if(!sh.contains(e.target))e.preventDefault()},{passive:false});
  /* campo tocado: fica à vista dentro da janela, acima do teclado */
  sh.addEventListener('focusin',function(e){var el=e.target;if(!el||!/^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName))return;
