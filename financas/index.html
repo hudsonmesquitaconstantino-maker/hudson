@@ -321,7 +321,7 @@ if(document.readyState==='complete')pronto();else window.addEventListener('load'
    Os dados ficam SÓ neste aparelho (localStorage + IndexedDB). O código não
    contém nenhum dado pessoal: tudo entra pelo app ou pelo arquivo de backup.
    ===================================================================== */
-var VER_NOVA=0,APP_VER=108, APP_DATE='23/12/2026', KEY='finH_estado_v1', KEY_ATUAL='finH_estado_v1', PREVIA=0;
+var VER_NOVA=0,APP_VER=109, APP_DATE='23/12/2026', KEY='finH_estado_v1', KEY_ATUAL='finH_estado_v1', PREVIA=0;
 /* a abertura mostra sempre a versão de verdade */
 try{document.getElementById('hVer').textContent='v'+APP_VER}catch(e){}
 /* v91: na prévia, sempre uma cópia fresca dos dados do app (só leitura do app de verdade) */
@@ -3162,7 +3162,7 @@ button.okb{background:#F2F3F4;color:#0B0C0E}
 .gxIns{display:flex;gap:10px;align-items:flex-start;border-radius:20px;padding:13px 14px;margin-top:12px;font-size:14px;color:var(--tx2);background:var(--card);border:1px solid var(--vidro)}
 .gxIns b{color:var(--tx);font-weight:600}.gxIns .ico{color:var(--tx);margin-top:1px}
 .gxC{border-radius:26px;padding:4px 12px;margin-top:12px;background:var(--card);border:1px solid var(--vidro)}
-.gxCat{border-top:1px solid rgba(255,255,255,.07)}.gxCat:first-child{border-top:0}
+.gxCat{border-top:1px solid rgba(255,255,255,.07)}.gxCat:first-child{border-top:0}.gxCat.gxFora{display:none}.gxMais{display:block;width:100%;border:0;border-top:1px solid rgba(255,255,255,.07);background:none;color:var(--tx2);font:600 15px/1 inherit;font-family:inherit;padding:16px 0 15px;cursor:pointer}.gxLis{font-size:22px;font-weight:720;letter-spacing:-.4px;margin:28px 4px -8px}
 .gxH{display:flex;align-items:center;gap:12px;padding:12px 4px;cursor:pointer;width:100%;text-align:left;background:none;border:0;color:var(--tx);font:inherit}
 .gxH .dot{width:10px;height:10px;border-radius:5px;flex:none}.gxH .g{flex:1;min-width:0}
 .gxH .t{display:block;font-size:15.5px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.gxH .s{display:block;font-size:12.5px;color:var(--tx2);margin-top:1px}
@@ -3338,18 +3338,23 @@ var GXT=['rgba(242,243,244,.95)','rgba(242,243,244,.72)','rgba(242,243,244,.52)'
 function vGastos(){var cs=comprasMes(M),meu=cs.filter(function(x){return !x.pai}),pai=cs.filter(function(x){return x.pai}),nm=mesNome(M).split(' ')[0];
  var tot=soma(meu,function(x){return x.v}),por={},lst={};meu.forEach(function(x){por[x.cat]=(por[x.cat]||0)+x.v;(lst[x.cat]=lst[x.cat]||[]).push(x)});
  var ks=Object.keys(por).sort(function(a,b){return por[b]-por[a]}),ant=comprasMes(addM(M,-1)).filter(function(x){return !x.pai}),tA=soma(ant,function(x){return x.v}),nA=mesNome(addM(M,-1)).split(' ')[0];
- var h=mnav()+cardClass();
+ var todas=_gTodas||ks.length<=6,h=mnav()+cardClass();
  h+='<div class="gx"><div class="lvL"><span>Você gastou em '+esc(nm)+'</span></div><div class="lvV">'+splitC(c2s(tot))+'</div><div class="lvS">'+(tA>0&&tot>0?(tot<=tA?'<b>'+c2s(tA-tot)+' a menos</b> que em '+esc(nA):'<b>'+c2s(tot-tA)+' a mais</b> que em '+esc(nA))+' · ':'')+meu.length+' compra'+(meu.length!==1?'s':'')+(pai.length?' · fora as do seu pai':'')+'</div>';
  if(ks.length)h+='<div class="gxSeg">'+ks.map(function(k,i){return '<i style="flex-grow:'+por[k]+';background:'+GXT[Math.min(i,5)]+'" onclick="gxAbre('+i+',true)" title="'+esc(k)+'"></i>'}).join('')+'</div>';
  h+='</div>';
  if(ks.length){var fora=['Alimentação','iFood','Saídas'].filter(function(k){return por[k]}),vf=soma(fora,function(k){return por[k]});
   h+='<div class="gxIns">'+(vf>0?ico('food')+'<span>Comer fora ('+esc(fora.join(', ').replace(/, ([^,]*)$/,' e $1'))+') somou <b>'+c2s(vf)+'</b>, '+Math.round(vf/tot*100)+'% do que você gastou.</span>':ico('spark')+'<span>O que mais pesou: <b>'+esc(ks[0])+'</b>, '+c2s(por[ks[0]])+' ('+Math.round(por[ks[0]]/tot*100)+'%).</span>')+'</div>';
-  h+='<div class="gxC">'+ks.map(function(k,i){var pc=tot?por[k]/tot*100:0,n=lst[k].length;return '<div class="gxCat'+(GXO[M+'|'+k]?' open':'')+'" data-k="'+esc(k)+'"><button class="gxH" onclick="gxAbre('+i+')"><span class="dot" style="background:'+GXT[Math.min(i,5)]+'"></span><span class="bub">'+icCat(k)+'</span><span class="g"><span class="t">'+esc(k)+'</span><span class="s">'+n+' compra'+(n>1?'s':'')+'</span></span><span class="v">'+c2s(por[k])+'<small>'+(pc>0&&pc<1?'<1':Math.round(pc))+'%</small></span></button><div class="gxD"><div>'+lst[k].map(linhaCompra).join('')+'</div></div></div>'}).join('')+
-   (pai.length?'<div class="gxCat'+(GXO[M+'|_pai']?' open':'')+'" data-k="_pai"><button class="gxH" onclick="gxAbre(-1)"><span class="dot" style="background:transparent;border:1px solid rgba(255,255,255,.3)"></span><span class="bub">↩️</span><span class="g"><span class="t">Compras do seu pai</span><span class="s">ele devolve · não conta no seu gasto</span></span><span class="v">'+c2s(soma(pai,function(x){return x.v}))+'</span></button><div class="gxD"><div>'+pai.map(linhaCompra).join('')+'</div></div></div>':'')+'</div>'}
+  h+='<div class="gxC">'+ks.map(function(k,i){var pc=tot?por[k]/tot*100:0,n=lst[k].length;return '<div class="gxCat'+(GXO[M+'|'+k]?' open':'')+(i>=5&&!todas?' gxFora':'')+'" data-k="'+esc(k)+'"><button class="gxH" onclick="gxAbre('+i+')"><span class="dot" style="background:'+GXT[Math.min(i,5)]+'"></span><span class="bub">'+icCat(k)+'</span><span class="g"><span class="t">'+esc(k)+'</span><span class="s">'+n+' compra'+(n>1?'s':'')+'</span></span><span class="v">'+c2s(por[k])+'<small>'+(pc>0&&pc<1?'<1':Math.round(pc))+'%</small></span></button><div class="gxD"><div>'+lst[k].map(linhaCompra).join('')+'</div></div></div>'}).join('')+
+   (pai.length?'<div class="gxCat'+(GXO[M+'|_pai']?' open':'')+(todas?'':' gxFora')+'" data-k="_pai"><button class="gxH" onclick="gxAbre(-1)"><span class="dot" style="background:transparent;border:1px solid rgba(255,255,255,.3)"></span><span class="bub">↩️</span><span class="g"><span class="t">Compras do seu pai</span><span class="s">ele devolve · não conta no seu gasto</span></span><span class="v">'+c2s(soma(pai,function(x){return x.v}))+'</span></button><div class="gxD"><div>'+pai.map(linhaCompra).join('')+'</div></div></div>':'')+(todas?'':'<button type="button" class="gxMais" onclick="gxTudo()">Ver mais '+(ks.length-5)+' categorias</button>')+'</div>'}
  else h+='<div class="vazio">Nenhuma compra lançada em '+esc(nm)+'.</div>';
- h+='<div class="card">'+catsUserLinha().replace('<div class="hr"></div>','')+'</div>';
+ if(todas)h+='<div class="card">'+catsUserLinha().replace('<div class="hr"></div>','')+'</div>';
+ /* v109 (Hudson 23/12): a lista do que foi comprado, dia por dia, voltou para baixo das categorias (tinha sumido quando a aba foi refeita) */
+ if(cs.length){var dias={},ord=[];cs.forEach(function(x){var d=x.l.data;if(!dias[d]){dias[d]=[];ord.push(d)}dias[d].push(x)});
+  h+='<div class="gxLis">Compras de '+esc(nm)+'</div>'+ord.map(function(d){var dt=soma(dias[d].filter(function(x){return !x.pai}),function(x){return x.v});
+   return '<div class="gday'+(d===hoje()?' hoje':'')+'"><b>'+esc(diaLongo(d))+'</b><span>'+(dt?c2s(dt):'')+'</span></div><div class="card cn">'+dias[d].map(linhaCompra).join('')+'</div>'}).join('')}
  return h}
-function gxAbre(i,rolar){var cs=document.querySelectorAll('#main .gxCat'),el=i<0?document.querySelector('#main .gxCat[data-k="_pai"]'):cs[i];if(!el)return;var k=el.getAttribute('data-k'),on=rolar?true:!el.classList.contains('open');el.classList.toggle('open',on);GXO[M+'|'+k]=on;
+function gxTudo(){_gTodas=1;document.querySelectorAll('#main .gxFora').forEach(function(e){e.classList.remove('gxFora')});var b=document.querySelector('#main .gxMais');if(b)b.remove();var c=document.querySelector('#main .gxC');if(c&&!document.querySelector('#main .gxSuas'))c.insertAdjacentHTML('afterend','<div class="card gxSuas">'+catsUserLinha().replace('<div class="hr"></div>','')+'</div>')}
+function gxAbre(i,rolar){if(i>=5&&document.querySelector('#main .gxFora'))gxTudo();var cs=document.querySelectorAll('#main .gxCat'),el=i<0?document.querySelector('#main .gxCat[data-k="_pai"]'):cs[i];if(!el)return;var k=el.getAttribute('data-k'),on=rolar?true:!el.classList.contains('open');el.classList.toggle('open',on);GXO[M+'|'+k]=on;
  if(rolar)setTimeout(function(){try{el.scrollIntoView({behavior:v100red()?'auto':'smooth',block:'center'})}catch(e){}},60)}
 
 /* ---------- CARTÕES: carteira ---------- */
