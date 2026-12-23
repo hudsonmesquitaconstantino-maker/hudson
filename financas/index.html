@@ -321,7 +321,7 @@ if(document.readyState==='complete')pronto();else window.addEventListener('load'
    Os dados ficam SÓ neste aparelho (localStorage + IndexedDB). O código não
    contém nenhum dado pessoal: tudo entra pelo app ou pelo arquivo de backup.
    ===================================================================== */
-var VER_NOVA=0,APP_VER=105, APP_DATE='23/12/2026', KEY='finH_estado_v1', KEY_ATUAL='finH_estado_v1', PREVIA=0;
+var VER_NOVA=0,APP_VER=106, APP_DATE='23/12/2026', KEY='finH_estado_v1', KEY_ATUAL='finH_estado_v1', PREVIA=0;
 /* v91: na prévia, sempre uma cópia fresca dos dados do app (só leitura do app de verdade) */
 (function(){if(!PREVIA)return;try{var a=localStorage.getItem(KEY_ATUAL);if(a){localStorage.setItem(KEY,a);localStorage.setItem('finHp_copiadoEm',String(Date.now()))}var e=localStorage.getItem('finH_ext_v1');if(e)localStorage.setItem('finHp_ext_v1',e)}catch(e){}})();
 /* ===== Hudson 14/11/2026: o app refeito virou o principal ("não tem nem comparação").
@@ -630,7 +630,7 @@ function icone(x){
  var n=String(x.titulo||'').toLowerCase(),f=x.kind==='fixa'?fixa(x.id):null,cat=f?f.cat:'';
  if(/luz|energia/.test(n))return '💡';if(/internet|vivo|claro|tim|oi\b|telefone|celular/.test(n)||cat==='Telefone e internet')return '📶';
  if(/seguro/.test(n)||cat==='Seguros')return '🛡️';if(/financiamento/.test(n)||cat==='Financiamentos')return '🏦';
- if(x.kind==='avulsa')return x.sinal>0?'📥':'📌';if(/ajuste/i.test(n))return '⚖️';if(/empréstimo/i.test(n))return '⚠️';
+ if(/\b(ipva|grt|licenciamento)\b/.test(n))return '📄';if(x.kind==='avulsa')return x.sinal>0?'📥':'📌';if(/ajuste/i.test(n))return '⚖️';if(/empréstimo/i.test(n))return '⚠️';
  if(x.kind==='lanc'){var l=porId(S.lanc,x.id),c=l&&l.cat;return ({'Alimentação':'🍔','iFood':'🛵','Mercado':'🛒','Lazer':'🎉','Saídas':'🥂','Presentes':'🎁','Assinaturas':'🔁','Casa':'🏠','Saúde':'💊','Academia':'🏋️','Compras':'🛍️','Jogos e digital':'🎮','Combustível':'⛽','Transporte':'🚌','Carros':'🔧','Documentação':'📄'})[c]||(x.sinal>0?'📥':'🧾')}
  return x.sinal>0?'📥':'🧾'}
 function bubCls(x){if(x.status==='parado'||x.status==='cartao')return 'off';if(x.kind==='fatura')return 'card';if(x.sinal>0)return x.cert==='incerta'?'inc':'in';return 'out'}
@@ -1344,7 +1344,7 @@ function extSync(manual){var k=extChave();if(!k||EXT_RODANDO)return;EXT_RODANDO=
  .then(function(r){var carros=r[0].val(),man=r[1].val()||{},apag=r[2].val()||{},mul=r[3].val()||{},cts=r[4].val()||{};
   if(!carros||!Object.keys(carros).length)throw new Error('Não achei os carros do Gestão com essa chave. Confira a chave da família.');
   var cs={};Object.keys(carros).forEach(function(pk){var c=carros[pk];if(!c||!c.placa)return;var k2=normPlaca(c.placa),ta=Math.max(Number(apag['car_'+k2])||0,Number(apag[k2])||0);if(ta&&!(Number(c.restauradoEm)>ta))return;
-   cs[k2]={nome:c.nome||'',placa:c.placa,meuCarro:!!c.meuCarro,status:c.status||'',motorista:c.motorista||'',oficinaDesde:c.oficinaDesde||'',oficinaOnde:c.oficinaOnde||'',valorRef:c.valorRef||0,km:Number(c.kmUltima||c.kmAtual)||0,ano:c.ano||'',titulo:nomeComoGestao(c)}});
+   cs[k2]={nome:c.nome||'',placa:c.placa,meuCarro:!!c.meuCarro,status:c.status||'',motorista:c.motorista||'',oficinaDesde:c.oficinaDesde||'',oficinaOnde:c.oficinaOnde||'',valorRef:c.valorRef||0,km:Number(c.kmUltima||c.kmAtual)||0,gnv:!!(c.gnvExercicio||c.gnvRequalif||/GNV|G[AÁ]S NATURAL/i.test(String(c.combustivel||''))),comb:String(c.combustivel||''),ano:c.ano||'',titulo:nomeComoGestao(c)}});
   /* carro EXCLUÍDO no Gestão (Excluir de vez): some daqui também e não religa sozinho em outro carro */
   var exc={};viv(S.carros).forEach(function(c){if(c.gpk&&!cs[c.gpk]){var t=Math.max(Number(apag['car_'+c.gpk])||0,Number(apag[c.gpk])||0);if(t)exc[c.gpk]=t}});
   autoLigar(cs,exc);
@@ -1352,7 +1352,7 @@ function extSync(manual){var k=extChave();if(!k||EXT_RODANDO)return;EXT_RODANDO=
   var meus={};viv(S.carros).forEach(function(c){if(c.gpk)meus[c.gpk]=1});
   var mm={};Object.keys(man).forEach(function(id){var m=man[id];if(!m||!meus[normPlaca(m.carro)])return;var t=Number(apag[id])||0;if(t&&t>=(Number(m.editadoEm)||Number(m.criadoEm)||0))return;
    mm[id]={carro:m.carro,dataIni:m.dataIni||'',dataFim:m.dataFim||'',divMot:m.divMot,motorista:m.motorista||'',texto:String(m.texto||'').slice(0,200),total:m.total||0,dataPecasPadrao:m.dataPecasPadrao||'',
-    pecas:(Array.isArray(m.pecas)?m.pecas:Object.values(m.pecas||{})).map(function(p){return {valor:p&&p.valor,desc:p&&p.desc,data:(p&&p.data)||'',pendenteFinanceiro:!!(p&&p.pendenteFinanceiro)}}),
+    pecas:(Array.isArray(m.pecas)?m.pecas:Object.values(m.pecas||{})).map(function(p){return {valor:p&&p.valor,desc:p&&p.desc,loja:String((p&&p.loja)||''),data:(p&&p.data)||'',pendenteFinanceiro:!!(p&&p.pendenteFinanceiro)}}),
     blocos:(Array.isArray(m.blocos)?m.blocos:Object.values(m.blocos||{})).map(function(b){return {valor:b&&b.valor,nome:b&&b.nome,titulo:b&&b.titulo,servicos:(b&&Array.isArray(b.servicos))?b.servicos.slice(0,3):[],dataIni:(b&&b.dataIni)||'',dataFim:(b&&b.dataFim)||'',pendenteFinanceiro:!!(b&&b.pendenteFinanceiro)}})}});
   var mv={};Object.keys(mul).forEach(function(id){var v=mul[id];if(!v)return;var k3=normPlaca(v.placa);if(!meus[k3])return;var arr=function(a){return Array.isArray(a)?a.filter(Boolean):Object.values(a||{}).filter(Boolean)};
    mv[k3]={debitos:arr(v.debitos).map(function(d){return {tipo:d.tipo,ano:d.ano,valor:d.valor,venc:d.venc,pagoEm:d.pagoEm,obs:d.obs}}),multas:arr(v.multas).map(function(m){return {data:m.data,valor:m.valor,obs:m.obs,pagaEm:m.pagaEm||null}})}});
@@ -2089,7 +2089,7 @@ function vPai(){var h=segCT(),P0=_paiInicio(),ms=[];for(var i=0;i<36;i++){var cp
   h+=secN(esc(mesNome(cp.P).replace(/^./,function(c){return c.toUpperCase()}))+' · vence '+esc(dcurto(cp.vence)),
    '<div class="row tap" onclick="abrirContaPai(\''+cp.P+'\')"><div class="g"><div class="t">Total do mês</div><div class="s">'+st+'</div></div><div class="v" style="font-size:19px">'+c2s(cp.total)+'</div></div>'+linhas)});
  return h}
-function segCT(){return '<div class="seg">'+[['faturas','Faturas'],['limites','Limites'],['pai','Pai']].map(function(o){return '<button class="'+(CT===o[0]?'on':'')+'" onclick="CT=\''+o[0]+'\';render()">'+o[1]+'</button>'}).join('')+'</div>'}
+function segCT(){return '<div class="seg">'+[['faturas','Faturas'],['parc','Parcelas'],['limites','Limites'],['pai','Pai']].map(function(o){return '<button class="'+(CT===o[0]?'on':'')+'" onclick="CT=\''+o[0]+'\';render()">'+o[1]+'</button>'}).join('')+'</div>'}
 function vLimites(){var J=limitesJuntos(),h=segCT();
  if(J.lim>0){var pu=Math.min(100,Math.max(0,J.uso/J.lim*100));
   h+='<div class="limH"><div class="lb">Livre em todos os cartões</div><div class="val">'+c2s(J.disp)+'</div><div class="limBar"><i style="width:'+pu.toFixed(1)+'%"></i></div><div class="limS"><span>usado '+c2s(J.uso)+' · '+Math.round(pu)+'%</span><span>limite total '+c2s(J.lim)+'</span></div>'+
@@ -2254,7 +2254,7 @@ function vCarros(){var h=mnav(),cs=carrosAtivos(),rs=viv(S.rendas);
  var totL=0;
  cs.forEach(function(car){var k=contaCarro(car,M),si=situacaoCarro(car),rr=resultadoCarro(car,M),lb=rr.passado?rr.lR:rr.lP;totL+=lb;
   h+='<div class="card car2 tap" onclick="abrirDetCarro(\''+car.id+'\')"><div class="l1"><b>'+esc(car.nome)+'</b><span class="pill '+(si.ativo?'ok':'bad')+'">'+esc(si.st)+'</span></div>'+
-   '<div class="l2"><span>'+esc([si.motorista?primeiroNome(si.motorista):'',si.semanal?c2s(si.semanal)+'/sem':''].filter(Boolean).join(' · '))+'</span><b class="'+(lb<0?'neg':'pos')+'">'+(lb<0?'−':'+')+c2s(Math.abs(lb)).replace('−','')+'</b></div>'+
+   '<div class="l2"><span>'+esc([si.motorista?primeiroNome(si.motorista):'',si.semanal?c2s(si.semanal).replace(',00','')+'/sem':''].filter(Boolean).join(' · '))+'</span><b class="'+(lb<0?'neg':'pos')+'">'+(lb<0?'−':'+')+c2s(Math.abs(lb)).replace('−','')+'</b></div>'+
    (k.ws.length?semanasHtml('carro',car.id,k.ws):'')+'</div>'});
  if(cs.length>1)h+='<div class="kv2 tot"><span>'+(totL<0?'Prejuízo':'Lucro')+' dos carros em '+capM(M)+'</span><b class="'+(totL<0?'neg':'pos')+'">'+c2s(Math.abs(totL))+'</b></div>';
  rs.forEach(function(r){var ws=itensMes(M).filter(function(x){return x.kind==='renda'&&x.id===r.id});
@@ -2490,9 +2490,15 @@ if(vazio())idbGet(function(j){if(!j)return;try{var d=norm(JSON.parse(j));if(d.la
 try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
 try{if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(function(){})}catch(e){}
 /* versão no topo (igual aos outros apps): ao abrir e ao voltar para o app, confere se saiu versão nova e recarrega sozinho */
-function checaVersao(manual){fetch('./index.html?nv='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/APP_VER=(\d+)/),n=m?+m[1]:0;
-  if(n>APP_VER){var k='finH_rl_'+n,ja=0;try{ja=+sessionStorage.getItem(k)||0;sessionStorage.setItem(k,ja+1)}catch(e){}if(ja<2||manual){VER_NOVA=n;render();setTimeout(function(){location.reload()},400)}}
-  else if(manual)toast('Você está na versão mais nova (v'+APP_VER+')')}).catch(function(){if(manual)toast('Sem internet para conferir a versão')})}
+/* v106: a pergunta "tem versão nova?" é feita pelo service worker (só o cabeçalho, ~1 KB); o app inteiro só baixa quando mudou.
+   Com uma janela aberta (lançando um gasto, por exemplo) a troca espera você fechar. */
+var _verEsp=0;function _trocaVer(n,manual){if(!(n>APP_VER)){if(manual)toast('Você está na versão mais nova (v'+APP_VER+')');return}
+ var ov=document.getElementById('ov');if(!manual&&ov&&ov.classList.contains('open')){if(!_verEsp)_verEsp=setInterval(function(){if(!ov.classList.contains('open')){clearInterval(_verEsp);_verEsp=0;_trocaVer(n,false)}},1500);return}
+ var k='finH_rl_'+n,ja=0;try{ja=+sessionStorage.getItem(k)||0;sessionStorage.setItem(k,ja+1)}catch(e){}if(ja<2||manual){VER_NOVA=n;render();setTimeout(function(){location.reload()},400)}}
+function _checaRede(manual){fetch('./index.html?nv='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/APP_VER=(\d+)/);_trocaVer(m?+m[1]:0,manual)}).catch(function(){if(manual)toast('Sem internet para conferir a versão')})}
+function checaVersao(manual){var c=null;try{c=navigator.serviceWorker&&navigator.serviceWorker.controller}catch(e){}if(!c)return _checaRede(manual);
+ var ok=false,mc=new MessageChannel();mc.port1.onmessage=function(e){if(ok)return;ok=true;var d=e.data||{};if(d.erro){if(manual)toast('Sem internet para conferir a versão');return}_trocaVer(+d.v||0,manual)};
+ try{c.postMessage({t:'confere'},[mc.port2])}catch(e){ok=true;return _checaRede(manual)}setTimeout(function(){if(!ok){ok=true;_checaRede(manual)}},9000)}
 setTimeout(function(){checaVersao(false)},1200);document.addEventListener('visibilitychange',function(){if(!document.hidden)checaVersao(false)});
 var _ultExt=0;function extTalvez(){if(extChave()&&Date.now()-_ultExt>60*1000){_ultExt=Date.now();extSync(false)}}
 try{if(syncNomesGestao(EXT.carros))render()}catch(e){}
@@ -3205,8 +3211,8 @@ function lvConta(el,de,para){if(!el)return;if(v100red()||de===para){el.innerHTML
 /* ---------- HOJE ---------- */
 function vHoje(){
  if(vazio())return '<div class="hero"><div class="lb">Bem-vindo</div><div class="val" style="font-size:28px">Seu financeiro</div><button class="hbtn" onclick="document.getElementById(\'arq\').click()">Carregar arquivo</button></div>';
- var t=hoje(),p=projecaoAte(addD(t,30)),q=projecaoAte(addD(t,34));LVP=q;LVA=p;if(!DIA||DIA<t||DIA>addD(t,34))DIA=t;
- return lvHero(p)+lvDicas(q)+'<div class="lvMes"><b id="lvMes">'+capi(MESES[pd(t).getMonth()])+'</b><span>deslize para ver os próximos dias</span></div>'+lvFaixa(q)+'<div id="lvPw">'+lvPainel(q)+'</div>'}
+ var t=hoje(),aT=limLivre(),p=projecaoAte(aT),q=projecaoAte(addD(aT,4));LVP=q;LVA=p;if(!DIA||DIA<t||DIA>addD(aT,4))DIA=t;
+ return lvHero(p)+ipvaCard()+lvDicas(q)+'<div class="lvMes"><b id="lvMes">'+capi(MESES[pd(t).getMonth()])+'</b><span>deslize para ver os próximos dias</span></div>'+lvFaixa(q)+'<div id="lvPw">'+lvPainel(q)+'</div>'}
 function lvHero(p){
  if(p.saldo==null)return '<div class="lv tap" onclick="abrirSaldo()"><div class="lvL"><span>Livre de verdade</span></div><div class="lvV">—</div><div class="lvS">Toque para informar quanto tem na conta agora</div></div>';
  var t=p.t,falta=p.min<0,v=falta?-p.min:p.min,fim=addD(addM(ymOf(t),1)+'-01',-1),dF=p.dias[fim]?p.dias[fim].saldo:null,o=falta?p.outs.filter(function(o){return o.saldo<0})[0]:null;
@@ -3232,14 +3238,14 @@ function lvDicas(p){var t=hoje(),b=[];
  try{var nc=listaClass().length;if(nc)b.push(['tag','<b>'+nc+'</b> gasto'+(nc>1?'s':'')+' para classificar','abrirClass()'])}catch(e){}
  return b.length?'<div class="lvDicas">'+b.map(function(d){return '<button class="lvDica" onclick="'+d[2]+'">'+ico(d[0])+'<span>'+d[1]+'</span></button>'}).join('')+'</div>':''}
 function lvFaixa(p){var t=hoje(),h='';
- for(var i=0;i<35;i++){var d=addD(t,i),dt=pd(d),it=(p.dias[d]&&p.dias[d].itens)||[],n=soma(it,function(x){return x.sinal*x.resta});
+ for(var i=0,nF=diffD(t,p.ate)+1;i<nF;i++){var d=addD(t,i),dt=pd(d),it=(p.dias[d]&&p.dias[d].itens)||[],n=soma(it,function(x){return x.sinal*x.resta});
   if(i>0&&dt.getDate()===1)h+='<div class="lvSep" aria-hidden="true"><span>'+esc(MESES[dt.getMonth()])+'</span></div>';
   h+='<button class="lvD'+(d===DIA?' on':'')+'" data-d="'+d+'" role="tab" aria-selected="'+(d===DIA)+'" aria-label="'+esc(lvNomeDia(d))+'" onclick="lvDia(\''+d+'\')"><small>'+(i===0?'hoje':DS[dt.getDay()].slice(0,3))+'</small><b>'+dt.getDate()+'</b><em class="'+(n>0?'mais':'')+'">'+(it.length?lvCurto(n):'')+'</em></button>'}
  return '<div class="lvFx" id="lvFx" role="tablist" aria-label="Próximos dias">'+h+'</div>'}
 function lvPainel(p){var d=DIA,t=hoje(),it=((p.dias[d]&&p.dias[d].itens)||[]).slice().sort(function(a,b){return (a.atrasado?0:1)-(b.atrasado?0:1)||b.sinal-a.sinal}),n=soma(it,function(x){return x.sinal*x.resta}),sd=p.dias[d]?p.dias[d].saldo:null;
  var h='<div class="lvP"><div class="lvPh"><div><b>'+esc(lvNomeDia(d))+'</b>'+(sd!=null?'<span>saldo no fim do dia: '+c2s(sd)+'</span>':'')+'</div><em class="'+(n>0?'mais':'')+'">'+(it.length?(n>0?'+':'')+c2s(n):'')+'</em></div><div class="lvLista" id="lvLista">';
  if(it.length)h+=it.map(lvLinha).join('');
- else{var px=null;for(var i=1;i<=34&&!px;i++){var dd=addD(d,i);if(p.dias[dd]&&p.dias[dd].itens.length)px=dd}
+ else{var px=null;for(var i=1;i<=70&&!px;i++){var dd=addD(d,i);if(p.dias[dd]&&p.dias[dd].itens.length)px=dd}
   h+='<div class="lvVazio">Nada '+(d===t?'para hoje':'neste dia')+'.'+(px?'<br><button onclick="lvDia(\''+px+'\')">Próximo: '+esc(lvNomeDia(px).toLowerCase())+' ›</button>':'')+'</div>'}
  h+='</div>'+(it.length?'<div class="lvDicaSw">arraste para a direita para marcar · para a esquerda para mais opções</div>':'')+'<a class="lvVer" onclick="agendaEm(\'tudo\',\''+d+'\')">ver o mês dia a dia ›</a></div>';return h}
 function lvLinha(x){var q=quickAcao(x),a=acaoItem(x),sub=[];
@@ -3309,7 +3315,7 @@ function lcMaisHtml(){var n=NU,card=n.tipo==='out'&&ehCartao(n.meio),h='';
 function lcData(v){if(!v)return;NU.data=v;if(v>hoje()&&!(NU.tipo==='out'&&ehCartao(NU.meio)))NU.feito=false;lcPartes()}
 function lcMaisT(){LC.mais=!LC.mais;var x=document.getElementById('lcX'),b=document.getElementById('lcMaisB');if(x)x.classList.toggle('on',LC.mais);if(b)b.textContent=LC.mais?'Menos opções ⌃':'Mais opções: parcelas, do pai, carro, data ⌄'}
 /* consequência antes de salvar: simula o lançamento só na memória, mede o livre de verdade e desfaz na hora */
-function lcLivre(fake){var t=hoje(),r=null,arr=null;try{if(fake){arr=fake.av?S.avulsas:S.lanc;arr.push(fake.o)}var p=projecaoAte(addD(t,30));r=p.saldo==null?null:p.min}catch(e){r=null}finally{if(fake&&arr){var i=arr.indexOf(fake.o);if(i>=0)arr.splice(i,1)}}return r}
+function lcLivre(fake){var t=hoje(),r=null,arr=null;try{if(fake){arr=fake.av?S.avulsas:S.lanc;arr.push(fake.o)}var p=projecaoAte(limLivre());r=p.saldo==null?null:p.min}catch(e){r=null}finally{if(fake&&arr){var i=arr.indexOf(fake.o);if(i>=0)arr.splice(i,1)}}return r}
 var _lcEfT=null;function lcEfeito(){clearTimeout(_lcEfT);_lcEfT=setTimeout(lcEfeitoJa,120)}
 function lcEfeitoJa(){var el=document.getElementById('lcEf');if(!el||!NU)return;var n=NU,saiu=n.tipo==='out',card=saiu&&ehCartao(n.meio),v=LC.cent,t=hoje(),fut=n.data>t,ag=!card&&(!n.feito||fut);
  var a=lcLivre(null),txt='';
@@ -3318,7 +3324,7 @@ function lcEfeitoJa(){var el=document.getElementById('lcEf');if(!el||!NU)return;
  else txt=saiu?'Sai <b>hoje</b> da conta.':'Entra <b>hoje</b> na conta.';
  if(v>0&&a!=null){var o=card?{id:'_lcSim',tipo:'gasto',valor:v,data:n.data,desc:'',meio:n.meio,cat:n.cat||'Outros',de:n.de,parc:+n.parc||1,criado:0}:ag?null:{id:'_lcSim',tipo:saiu?'gasto':'entrada',valor:v,data:n.data,desc:'',meio:n.meio,cat:saiu?(n.cat||'Outros'):null,de:'eu',parc:1,criado:0};
   var f=o?{o:o}:{av:1,o:{id:'_lcSim',criado:0,desc:'',valor:v,data:n.data,cat:saiu?(n.cat||'Outros'):'Outros',receber:!saiu,agendado:true}},b=lcLivre(f);
-  if(b!=null){var A=Math.max(0,a),B=Math.max(0,b);txt+=B===A?' O livre de verdade até '+esc(dbr(addD(t,30)))+' <b>não muda</b>.':' O livre de verdade '+(B<A?'cai':'sobe')+' para <b>'+c2s(B)+'</b>.'+(b<0&&a>=0?' <span class="neg">Vai faltar dinheiro.</span>':'')}}
+  if(b!=null){var A=Math.max(0,a),B=Math.max(0,b);txt+=(a<0||b<0)&&b!==a?' '+lcFalta(a,b):B===A?' O livre de verdade até '+esc(dbr(limLivre()))+' <b>não muda</b>.':' O livre de verdade '+(B<A?'cai':'sobe')+' para <b>'+c2s(B)+'</b>.'}}
  el.innerHTML=txt}
 function lcSalvar(){if(!NU)return;var temN=/\s\d{1,6}(?:[.,]\d{1,2})?$/.test(String(NU.desc||''));if(!(LC.cent>0)&&!temN){var a=document.getElementById('lcAv');if(a)a.textContent='Digite o valor no teclado';return}
  if(NU.tipo==='in'&&!String(NU.desc||'').trim()){var a2=document.getElementById('lcAv');if(a2)a2.textContent='Escreva o que entrou';var d=document.getElementById('lcDesc');if(d)d.focus();return}
@@ -3346,7 +3352,7 @@ function gxAbre(i,rolar){var cs=document.querySelectorAll('#main .gxCat'),el=i<0
 
 /* ---------- CARTÕES: carteira ---------- */
 var _vCartoesVelho=vCartoes;
-vCartoes=function(){if(CT==='limites'||CT==='pai')return _vCartoesVelho();var cs=viv(S.cartoes);if(!cs.length)return _vCartoesVelho();
+vCartoes=function(){if(CT==='parc'&&viv(S.cartoes).length)return vParc();if(CT==='limites'||CT==='pai')return _vCartoesVelho();var cs=viv(S.cartoes);if(!cs.length)return _vCartoesVelho();
  var h=segCT()+mnav()+cardClass(),tot=0,pagT=0,resT=0;
  h+='<div class="wal" id="wal">'+cs.map(function(c,i){var x=fatura(c.id,M),L=limiteCartao(c);tot+=x.valor;pagT+=Math.min(x.pago,x.valor);resT+=x.resta;
   return '<button class="wc" data-i="'+i+'" style="background:'+corCartao(c)+'" onclick="walSel('+i+')"><div class="l1"><span>'+esc(c.nome)+'</span><span>'+(x.resta<=0&&x.valor>0?'paga ✓':(c.debAuto?'débito automático ':'vence ')+esc(dcurto(x.vence)))+'</span></div><div class="amt">'+splitC(c2s(x.pago>0&&x.resta>0?x.resta:x.valor))+'</div><div class="l3"><span>'+(x.pago>0&&x.resta>0?'falta pagar':'fatura de '+esc(mesSo0(M)))+'</span><span>'+(L?'livre '+c2s(L.disp):'')+'</span></div></button>'}).join('')+'</div><div class="walDet" id="walDet"></div><div class="walDica" id="walDica">toque num cartão para ver os detalhes</div>';
@@ -3373,7 +3379,7 @@ function vCarros(){var h=mnav(),cs=carrosAtivos(),rs=viv(S.rendas),C=2*Math.PI*3
  var bl='';cs.forEach(function(car){var k=contaCarro(car,M),si=situacaoCarro(car),rr=resultadoCarro(car,M),lb=rr.passado?rr.lR:rr.lP;totL+=lb;
   var ws=k.ws||[],cont=ws.filter(function(w){return !(w.status==='parado')}),pg=cont.filter(function(w){return w.status==='pago'||w.status==='adiantado'}).length,tt=cont.length,fr=tt?pg/tt:0;
   bl+='<div class="car3'+(CARX[car.id]?' open':'')+'" data-id="'+car.id+'" onclick="carAbre(this)"><div class="l"><div class="anel"><svg viewBox="0 0 74 74" aria-hidden="true"><circle class="f" cx="37" cy="37" r="30"/><circle class="p" cx="37" cy="37" r="30" stroke-dasharray="'+C.toFixed(2)+'" stroke-dashoffset="'+C.toFixed(2)+'" data-o="'+(C*(1-fr)).toFixed(2)+'"/></svg><b>'+pg+'/'+tt+'</b></div>'+
-   '<div style="min-width:0"><h3>'+esc(car.nome)+' <span class="pill '+(si.ativo?'ok':'bad')+'">'+esc(si.st)+'</span></h3><p>'+esc([si.motorista?primeiroNome(si.motorista):'',si.semanal?c2s(si.semanal)+'/sem':''].filter(Boolean).join(' · '))+'</p></div>'+
+   '<div style="min-width:0"><h3>'+esc(car.nome)+' <span class="pill '+(si.ativo?'ok':'bad')+'">'+esc(si.st)+'</span></h3><p>'+esc([si.motorista?primeiroNome(si.motorista):'',si.semanal?c2s(si.semanal).replace(',00','')+'/sem':''].filter(Boolean).join(' · '))+'</p></div>'+
    '<div class="lucro '+(lb<0?'neg':'')+'">'+(lb<0?'−':'+')+c2s(Math.abs(lb)).replace('−','')+'<small>'+(rr.passado?'lucro':'previsto')+'</small></div></div>'+
    '<div class="car3X"><div>'+(ws.length?semanasHtml('carro',car.id,ws):'')+'<a class="det3" onclick="event.stopPropagation();abrirDetCarro(\''+car.id+'\')">detalhes do carro ›</a></div></div></div>'});
  if(cs.length)h+='<div class="gx"><div class="lvL"><span>'+(totL<0?'Prejuízo':'Lucro')+' dos carros em '+esc(mesSo0(M))+'</span></div><div class="lvV">'+splitC(c2s(Math.abs(totL)))+'</div><div class="lvS">toque num carro para ver semana por semana</div></div>';
@@ -3537,8 +3543,8 @@ lvHero=function(p){
   '<div class="lvK"><span>Sai até '+esc(dbr(p.ate))+'</span><b>− '+c2s(p.saidas)+'</b></div>'+
   '<div class="lvK"><span>Dia mais apertado</span><b>'+esc(dcurto(p.minDia))+' · '+c2s(p.min)+'</b></div>'+
   (dF!=null?'<div class="lvK"><span>No fim de '+esc(mesSo0(ymOf(t)))+' você terá</span><b>'+c2s(dF)+'</b></div>':'')+
-  '<div class="lvK tap" onclick="event.stopPropagation();abrirSaldo()"><span>Saldo diferente do banco?</span><b>Ajustar</b></div>'+
-  '<div class="lvNota">Livre de verdade é o menor saldo que sua conta vai ter até '+esc(dbr(p.ate))+': gastando até esse valor, nenhuma conta fica sem dinheiro. O que é incerto não entra na conta.</div></div></div></div>'};
+  (window.seMedia?seMedia(p):'')+'<div class="lvK tap" onclick="event.stopPropagation();abrirSaldo()"><span>Saldo diferente do banco?</span><b>Ajustar</b></div>'+
+  '<div class="lvNota">Livre de verdade é o menor saldo que sua conta vai ter até '+esc(dbr(p.ate))+', quando vence o que você comprar hoje no cartão: gastando até esse valor, nenhuma conta fica sem dinheiro. O que é incerto não entra na conta.</div></div></div></div>'};
 
 /* ---------- LANÇAR: volta o que tinha sumido (tipo do gasto com carro, "o que é esse dinheiro", Gestão)
    e o Empréstimo e o Pagar fatura; editar um gasto usa a mesma tela do lançar ---------- */
@@ -3810,6 +3816,191 @@ vMais=function(){var cs=viv(S.contas),h='';
  h+='<div class="sxGh">Backup</div><div class="card" style="padding:16px"><div class="sxBk'+(dd==null||dd>7?' velho':'')+'"><b>'+(S.backupEm?'Último backup: '+new Date(S.backupEm).toLocaleDateString('pt-BR')+(dd>0?' · há '+dd+' dia'+(dd!==1?'s':''):' · hoje'):'Nenhum backup feito ainda')+'</b><span>Os dados ficam só neste aparelho. Faça backup toda semana e guarde o arquivo no iCloud Drive.</span></div><button class="btn" onclick="exportar()">Fazer backup agora</button><button class="btn sec" onclick="document.getElementById(\'arq\').click()">Carregar arquivo (backup ou atualização)</button></div>';
  h+='<div class="sub" style="text-align:center;margin:14px 0">Financeiro v'+APP_VER+' · '+APP_DATE+'</div>';
  return h};
+try{render()}catch(e){}
+</script>
+<style id="v106css">
+/* ===== v106 ===== */
+.ipv{margin:12px 0 0;border-radius:26px;padding:16px 16px 14px;background:var(--card);border:1px solid var(--vidro);box-shadow:inset 0 1px 0 rgba(255,255,255,.12)}
+.ipv h3{margin:0;font-size:17px;font-weight:650;letter-spacing:-.2px}.ipv p{margin:3px 0 12px;font-size:14px;color:var(--tx2);line-height:1.4}.ipv p b{color:var(--tx);font-weight:600}
+.ipv .f{margin:0;display:flex;gap:8px}.ipv .f button{flex:none;border:0;background:rgba(255,255,255,.08);color:var(--tx);font:inherit;font-size:14.5px;font-weight:600;padding:0 16px;min-height:44px;border-radius:99px;cursor:pointer}.ipv .f .p{flex:1;background:#F2F3F4;color:#0B0C0E}
+.ipC{margin:14px 0 0;border-radius:22px;padding:14px;background:rgba(255,255,255,.05);border:1px solid var(--vidro)}.ipC .h{display:flex;justify-content:space-between;gap:10px;font-size:16.5px}.ipC .h b{font-weight:650}.ipC .h em{font-style:normal;font-weight:600;font-variant-numeric:tabular-nums}.ipC small{display:block;font-size:13.5px;color:var(--tx2);margin:2px 0 10px}
+.ipC .chips{display:flex;flex-wrap:wrap;gap:7px;margin:0}.ipC .chips button{min-height:42px;padding:0 13px;font-size:14px}
+.ipC .pr{display:flex;align-items:center;gap:8px;margin:9px 0 0}.ipC .pr span{width:24px;font-size:14px;color:var(--tx2);flex:none}.ipC .pr input{min-width:0;flex:1 1 0;height:46px;border:1px solid rgba(255,255,255,.09);border-radius:14px;background:rgba(255,255,255,.06);color:var(--tx);font:16px -apple-system,system-ui,sans-serif;padding:0 10px;-webkit-appearance:none;appearance:none}.ipC .pr .money{flex:0 0 104px;padding:0 10px;text-align:right;font-size:16px!important;font-weight:600;font-variant-numeric:tabular-nums}
+.ipC .pr button{width:36px;height:44px;margin-right:-8px;border:0;background:none;color:var(--tx3);font-size:22px;flex:none}.ipC .pr.ok{min-height:40px;font-size:14.5px;color:var(--tx2)}.ipC .pr.ok i{flex:1;font-style:normal;color:var(--grn)}.ipC .pr.ok b{font-weight:600}
+.ipC .mais1{border:0;background:none;color:var(--tx2);font:inherit;font-size:14.5px;font-weight:600;min-height:44px;padding:0 4px;margin:4px 0 -8px}
+.ipE{margin:16px 4px 0;font-size:15px;color:var(--tx2);line-height:1.4;min-height:21px}.ipE b{color:var(--tx);font-weight:600}.ipE .neg{color:#FF8A84}
+.pcB{display:flex;align-items:flex-end;gap:5px;height:190px;margin:16px 0 0}
+.pcB button{flex:1;min-width:0;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:6px;background:none;border:0;padding:0;color:var(--tx2);font:inherit;font-size:13px;cursor:pointer}
+.pcB em{font-style:normal;font-size:12px;color:var(--tx3);font-variant-numeric:tabular-nums;white-space:nowrap}
+.pcB i{width:100%;max-width:34px;border-radius:9px 9px 4px 4px;background:rgba(242,243,244,.24);min-height:4px;transform-origin:bottom;animation:sxCresce .6s var(--mola) both;display:flex;align-items:flex-end;overflow:hidden}
+.pcB i u{display:block;width:100%;background:rgba(232,192,122,.75);text-decoration:none}
+.pcB .on i{background:#F2F3F4}.pcB .on,.pcB .on em{color:var(--tx);font-weight:650}
+.pcLg{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--tx2);margin:12px 0 0}.pcLg span::before{content:'';display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:6px;background:#F2F3F4}.pcLg .m::before{background:#E8C07A}.pcLg em{font-style:normal;margin-left:auto;color:var(--tx3)}
+.lcDica{display:block;margin-top:4px}
+/* risquinho que aparecia em cima dos valores que entram */
+.lvP .mais,.lvD .mais{border-top:0;margin-top:0;padding-top:0}#lcEf .neg{color:#FF8A84}
+@media(max-width:379px){.lvPc .lvV{font-size:44px}.pcB em{font-size:10.5px}.pcB{gap:3px}}
+@media(prefers-reduced-motion:reduce){.pcB i{animation:none}}
+</style>
+<script id="v106js">
+/* ===== v106 (23/12/2026) =====
+   1. O "livre de verdade" olhava 30 dias; compra no cartão com 40 dias para pagar ficava de fora e o app dizia "não muda".
+   2. IPVA dos seus carros: o valor segue o app de Multas; como e quando pagar, você decide e edita.
+   3. Manutenção que o motorista já descontou na semanal não sai de novo do lucro do carro.
+   4. Parcelas: quanto falta e quando cada uma acaba. */
+function limLivre(){var t=hoje(),a=addD(t,30),mx=addD(t,62);cartoesPrinc().forEach(function(c){try{var v=fatura(c.id,faturaDe(c,t)).vence;if(v>a)a=v}catch(e){}});return a>mx?mx:a}
+/* contas pesadas do Hoje: só refaz quando algum dado muda */
+var _MZ={};function _mz(k,f){var c=[S.at,S.lanc.length,S.avulsas.length,(EXT&&EXT.em)||0,hoje(),JSON.stringify(S.ipvaOp||0)].join('|');if(_MZ.c!==c)_MZ={c:c};if(!(k in _MZ))_MZ[k]=f();return _MZ[k]}
+function _sa(s){return String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase()}
+
+/* ---------- IPVA ----------
+   Quem manda no valor é o app de Multas. Enquanto não tem nada lá, vale a estimativa pela FIPE do Gestão.
+   Como e quando pagar é escolha sua: tudo aqui se edita (vezes, valor e data de cada parcela).
+   Mudou no Multas depois disso: o de lá passa a valer de novo. Aqui só se lê o Multas, nada é gravado lá. */
+/* RJ, por final de placa: cota única (3% de desconto) ou 1ª, 2ª e 3ª cotas */
+var IPVA_RJ={2027:{0:['01-19','02-18','03-22'],1:['01-21','02-22','03-24'],2:['01-22','02-23','03-29'],3:['01-26','02-25','03-30'],4:['01-27','02-26','03-31'],5:['01-28','03-01','04-01'],6:['01-29','03-02','04-02'],7:['02-01','03-03','04-05'],8:['02-02','03-04','04-06'],9:['02-03','03-08','04-07']}};
+function ipvaCarro(car,Y){var g=extCarro(car),f=String(car.gpk||'').slice(-1),d=(IPVA_RJ[Y]||{})[f];if(!g||!d||typeof g.gnv!=='boolean'||!(Number(g.valorRef)>0))return null;
+ var c=_sa(g.comb),al=/eletric/.test(c)&&!/gasol|alcool|etanol|flex/.test(c)?.005:(g.gnv||/hibrid/.test(c))?.015:.04,b=Number(g.valorRef)*al*100;
+ return {car:car,al:al,fipe:Number(g.valorRef),ds:d.map(function(x){return Y+'-'+x}),cheio:Math.round(b),vista:Math.round(b*.97)}}
+function ipvaAno(){var t=hoje(),y=+t.slice(0,4),r=0;[y,y+1].forEach(function(Y){if(!r&&IPVA_RJ[Y]&&t>=(Y-1)+'-12-01'&&t<=Y+'-12-31')r=Y});return r}
+function ipvaMeus(c,Y){return viv(S.avulsas).filter(function(a){return a.ipva&&a.ipva.y===Y&&a.ipva.c===c}).sort(function(a,b){return a.data<b.data?-1:a.data>b.data?1:(a.ipva.i||0)-(b.ipva.i||0)})}
+function ipvaPago(a){return soma(viv(S.lanc).filter(function(l){return l.ref===a.id&&l.tipo==='pagavulsa'}),function(l){return l.valor})}
+function _ipK(Y,c){return Y+'|'+c}
+/* o que está lançado no Multas para este carro e ano. est = ainda é o número que o próprio Multas estimou */
+function ipvaMultas(car,Y){var v=car&&car.gpk&&EXT.multas&&EXT.multas[car.gpk];if(!v)return null;
+ var l=(v.debitos||[]).filter(function(d){return d&&d.tipo==='ipva'&&+d.ano===Y&&d.valor!=null}).map(function(d){var o=String(d.obs||''),m=o.match(/^(?:estimado|calculado).*?R\$\s*([\d.]+,\d\d).*?([\d,]+)%/),e=m?Math.round(parseFloat(m[1].replace(/\./g,'').replace(',','.'))*parseFloat(m[2].replace(',','.'))*.97):null,c=Math.round(Number(d.valor)*100);
+  return {v:c,d:_iso(d.venc),pg:_iso(d.pagoEm),est:e!=null&&Math.abs(e-c)<=2}}).filter(function(d){return d.v>0});
+ l.sort(function(a,b){return (a.d||'9')<(b.d||'9')?-1:(a.d||'9')>(b.d||'9')?1:0});
+ if(!l.length||(l.length===1&&l[0].est&&!l[0].d&&!l[0].pg))return null;
+ return {l:l,tot:soma(l,function(d){return d.v}),cotas:l.length>1||!!l[0].d,sig:JSON.stringify(l.map(function(d){return [d.v,d.d,d.pg]}))}}
+function ipvaNovo(car,Y,v,d,i,x){return Object.assign({id:uid()+i,criado:Date.now(),desc:'IPVA '+String(car.nome||'').split(' ')[0]+' '+Y,valor:v,data:d,incerto:false,sub:null,cat:'Documentação',carro:car.id,receber:false,orig:null,agendado:true},{ipva:Object.assign({y:Y,c:car.id,i:i,v:v,d:d},x||{})})}
+/* i-ésima data quando ninguém disse: calendário do RJ e, passando da 3ª, mês a mês */
+function ipvaData(x,i){return i<3?x.ds[i]:diaNoMes(addM(ymOf(x.ds[2]),i-2),+x.ds[2].slice(8,10))}
+/* traz o que mudou no Multas. O que você já pagou aqui não muda */
+function ipvaSegue(){var Y=ipvaAno(),msg=[],mud=false;if(!Y||!EXT||!EXT.multas)return;S.ipvaVi=S.ipvaVi||{};
+ carrosAtivos().forEach(function(car){if(!car.gpk)return;var k=_ipK(Y,car.id),x=ipvaCarro(car,Y),m=ipvaMultas(car,Y);if(!x||!m||S.ipvaVi[k]===m.sig)return;
+  if((S.ipvaOp||{})[k]==='nao')return;
+  var meus=ipvaMeus(car.id,Y),ab=meus.filter(function(a){return a.valor-ipvaPago(a)>0}),nm=String(car.nome||'').split(' ')[0];
+  if(m.cotas){m.l.forEach(function(d,i){var a=meus[i],dt=d.d||(a?a.data:ipvaData(x,i));if(!a){if(!d.pg){S.avulsas.push(ipvaNovo(car,Y,d.v,dt,i,{mu:1}))}return}
+     if(ab.indexOf(a)<0)return;editar(a,{valor:d.v,data:dt});a.ipva=Object.assign({},a.ipva,{v:d.v,d:dt,mu:1,est:0,pg:d.pg||null})});
+    meus.slice(m.l.length).forEach(function(a){if(ab.indexOf(a)>=0&&!ipvaPago(a))editar(a,{del:true,delEm:hoje()})})}
+  else{var d0=m.l[0],jp=soma(meus,function(a){return ab.indexOf(a)<0?a.valor:0}),rest=Math.max(0,d0.v-jp);
+    if(!meus.length){if(!d0.pg)S.avulsas.push(ipvaNovo(car,Y,d0.v,x.ds[0]<hoje()?hoje():x.ds[0],0,{mu:1}))}
+    else ab.forEach(function(a,i){var v=parcV(rest,ab.length,i);editar(a,{valor:v});a.ipva=Object.assign({},a.ipva,{v:v,mu:1,est:0,pg:d0.pg||null})})}
+  S.ipvaVi[k]=m.sig;mud=true;msg.push(nm+' '+c2s(m.tot))});
+ /* estimativa acompanha a FIPE enquanto você não mexeu nem pagou */
+ viv(S.avulsas).forEach(function(a){var q=a.ipva;if(!q||!q.est||a.valor!==q.v||ipvaPago(a))return;var c=carro(q.c),x=c&&ipvaCarro(c,q.y);if(!x)return;var v=q.n===1?x.vista:parcV(x.cheio,q.n,q.i);if(v!==a.valor){editar(a,{valor:v});a.ipva=Object.assign({},q,{v:v});mud=true;if(!msg.length)msg.push('estimado de novo pela FIPE')}});
+ if(mud){save();render();toast('IPVA pelo app de Multas: '+msg.join(', '))}}
+(function(){var ult=0;setInterval(function(){var ov=document.getElementById('ov');if(EXT&&EXT.em&&EXT.em!==ult&&!(ov&&ov.classList.contains('open'))){ult=EXT.em;try{ipvaSegue()}catch(e){}}},1500)})();
+(function(){var o=avQuem;avQuem=function(a){if(!a||!a.ipva||a.del||ipvaPago(a))return o.apply(this,arguments);if(a.ipva.pg)return 'pago no Multas em '+dbr(a.ipva.pg);return a.valor!==a.ipva.v?'valor seu':a.ipva.mu?'igual ao Multas':a.ipva.est?'estimado':'valor seu'}})();
+
+/* carros sem nada decidido */
+function ipvaFalta(){var Y=ipvaAno();if(!Y||(S.ipvaOp||{})[Y]==='nao')return null;var l=carrosAtivos().filter(function(c){return c.gpk&&(S.ipvaOp||{})[_ipK(Y,c.id)]!=='nao'&&!(S.avulsas||[]).some(function(a){return a&&a.ipva&&a.ipva.y===Y&&a.ipva.c===c.id})}).map(function(c){return ipvaCarro(c,Y)}).filter(function(x){return x&&x.ds[2]>=hoje()});return l.length?{Y:Y,l:l}:null}
+function ipvaCard(){return _mz('ipva',_ipvaCard)}
+function _ipvaCard(){var F;try{F=ipvaFalta()}catch(e){return ''}if(!F)return '';var d=F.l.map(function(x){return x.ds[0]}).sort()[0],tv=soma(F.l,function(x){return x.cheio});
+ return '<div class="ipv"><h3>IPVA '+F.Y+(F.l.length>1?' dos seus '+F.l.length+' carros':' do '+esc(F.l[0].car.nome.split(' ')[0]))+'</h3><p>Uns <b>'+c2s(Math.round(tv/1000)*1000).replace(',00','')+'</b>, começando '+esc(dcurto(d))+'. Ainda não está nas suas contas.</p><div class="f"><button type="button" class="p" onclick="abrirIpva()">Ver como vou pagar</button><button type="button" onclick="ipvaNao()">Agora não</button></div></div>'}
+function ipvaNao(){var Y=ipvaAno();S.ipvaOp=Object.assign({},S.ipvaOp||{});S.ipvaOp[Y]='nao';save();render();toast('Está em Carros, no fim da página, quando quiser')}
+
+/* ---------- a janela: cada carro do seu jeito ---------- */
+var IPV=null;
+function abrirIpva(){var Y=ipvaAno();if(!Y){toast('Sem calendário de IPVA para agora');return}
+ IPV={Y:Y,cs:carrosAtivos().filter(function(c){return c.gpk}).map(function(c){var x=ipvaCarro(c,Y);if(!x)return null;var ms=ipvaMeus(c.id,Y),m=ipvaMultas(c,Y),k=(S.ipvaOp||{})[_ipK(Y,c.id)]==='nao';
+  return {c:c,x:x,m:m,modo:ms.length?'meu':k?'nao':'',ps:ms.map(function(a){var pg=ipvaPago(a);return {id:a.id,v:a.valor,d:a.data,ok:a.valor-pg<=0,pg:pg}})}}).filter(Boolean)};
+ IPV.cs.forEach(function(o){if(o.modo==='meu')o.modo=ipvQual(o)});if(!IPV.cs.length){IPV=null;toast('Abra de novo daqui a pouco: lendo o Gestão');return}ipvDes()}
+/* base: o valor exato do Multas, quando existe; senão a estimativa (à vista tem 3% de desconto) */
+function ipvBase(o,n){return o.m?o.m.tot:n===1?o.x.vista:o.x.cheio}
+/* de qual jeito está hoje (só para acender o botão certo) */
+function ipvQual(o){var ig=function(l){return l.length===o.ps.length&&l.every(function(p,j){return Math.abs(p.v-o.ps[j].v)<=1&&(p.d||o.ps[j].d)===o.ps[j].d})};if(o.m&&o.m.cotas&&ig(o.m.l))return 'multas';if(o.ps.some(function(p){return p.ok||p.pg>0}))return 'meu';return ig(ipvParc(o,1))?'1':ig(ipvParc(o,3))?'3':'meu'}
+function ipvLe(){if(!IPV)return;IPV.cs.forEach(function(o,i){o.ps.forEach(function(p,j){var v=document.getElementById('iv_'+i+'_'+j),d=document.getElementById('id_'+i+'_'+j);if(v){var n=parseBRL(v.value);p.v=n==null?0:n}if(d&&d.value)p.d=d.value})})}
+function ipvParc(o,n){var pg=o.ps.filter(function(p){return p.ok||p.pg>0}),rest=Math.max(0,ipvBase(o,n)-soma(pg,function(p){return p.v})),ab=o.ps.filter(function(p){return !p.ok&&!(p.pg>0)}),q=Math.max(1,n-pg.length),out=[];
+ for(var i=0;i<q;i++)out.push({id:ab[i]?ab[i].id:null,v:parcV(rest,q,i),d:ipvaData(o.x,i+pg.length),ok:false,pg:0});return pg.concat(out)}
+function ipvModo(i,m){ipvLe();var o=IPV.cs[i];
+ if(m==='nao'){o.modo='nao';o.ps=o.ps.filter(function(p){return p.ok||p.pg>0})}
+ else if(m==='multas'){o.modo='multas';o.ps=o.m.l.map(function(d,j){var a=o.ps[j]||{};return {id:a.id||null,v:d.v,d:d.d||ipvaData(o.x,j),ok:!!a.ok,pg:a.pg||0}})}
+ else{o.modo=m==='1'||m==='3'?m:'meu';if(m==='1')o.ps=ipvParc(o,1);else if(m==='3')o.ps=ipvParc(o,3);else if(!o.ps.length)o.ps=ipvParc(o,1)}ipvDes()}
+function ipvMais(i){ipvLe();var o=IPV.cs[i],n=o.ps.length+1,ab=o.ps.filter(function(p){return !p.ok&&!(p.pg>0)}),t=soma(ab,function(p){return p.v}),u=o.ps[o.ps.length-1];if(n>12)return;o.modo='meu';
+ var igual=ab.every(function(p,j){return Math.abs(p.v-parcV(t,ab.length,j))<=2});o.ps.push({id:null,v:0,d:u?diaNoMes(addM(ymOf(u.d),1),+u.d.slice(8,10)):o.x.ds[0],ok:false,pg:0});
+ if(igual){ab=o.ps.filter(function(p){return !p.ok&&!(p.pg>0)});ab.forEach(function(p,j){p.v=parcV(t,ab.length,j)})}ipvDes()}
+function ipvTira(i,j){ipvLe();var o=IPV.cs[i],p=o.ps[j];if(!p||p.ok||p.pg>0)return;var ab=o.ps.filter(function(q){return !q.ok&&!(q.pg>0)}),t=soma(ab,function(q){return q.v}),igual=ab.every(function(q,k){return Math.abs(q.v-parcV(t,ab.length,k))<=2});o.ps.splice(j,1);o.modo='meu';
+ if(igual){ab=o.ps.filter(function(q){return !q.ok&&!(q.pg>0)});ab.forEach(function(q,k){q.v=parcV(t,ab.length,k)})}if(!o.ps.length)o.modo='nao';ipvDes()}
+function ipvSim(){var Y=IPV.Y,a0=S.avulsas,p=null;try{var ids={};IPV.cs.forEach(function(o){ids[o.c.id]=1});S.avulsas=a0.filter(function(a){return !(a&&a.ipva&&a.ipva.y===Y&&ids[a.ipva.c]&&!a.del&&!ipvaPago(a))});
+  IPV.cs.forEach(function(o){o.ps.forEach(function(q,j){if(!q.ok&&!(q.pg>0)&&q.v>0)S.avulsas.push(ipvaNovo(o.c,Y,q.v,q.d,j))})});p=projecaoAte(limLivre())}catch(e){p=null}finally{S.avulsas=a0}return p}
+function ipvEfeito(){var e=document.getElementById('ipvEf');if(!e||!IPV)return;var p=ipvSim();e.innerHTML=!p||p.saldo==null?'':p.min<0?'Assim vai faltar <b class="neg">'+c2s(-p.min)+'</b> em '+esc(dcurto(p.minDia))+'.':'Assim sobra <b>'+c2s(p.min)+'</b> no dia mais apertado, '+esc(dcurto(p.minDia))+'.';
+ IPV.cs.forEach(function(o,i){var t=document.getElementById('it_'+i);if(t)t.textContent=o.ps.length?c2s(soma(o.ps,function(p){return p.v})):''})}
+var _ipvT=null;function ipvMexeu(){clearTimeout(_ipvT);_ipvT=setTimeout(function(){ipvLe();ipvEfeito()},250)}
+function ipvDes(){var h='<div class="sxT">IPVA '+IPV.Y+'</div><div class="sxS">O valor segue o app de Multas. Enquanto não estiver lá, uso a estimativa pela FIPE. Aqui você muda tudo.</div>';
+ IPV.cs.forEach(function(o,i){var t=soma(o.ps,function(p){return p.v}),b=function(m,tx){return '<button type="button" class="'+(o.modo===m?'on':'')+'" aria-pressed="'+(o.modo===m)+'" onclick="ipvModo('+i+',\''+m+'\')">'+tx+'</button>'};
+  h+='<div class="ipC"><div class="h"><b>'+esc(o.c.nome)+'</b><em id="it_'+i+'">'+(o.ps.length?c2s(t):'')+'</em></div><small>'+(o.m?'no Multas: '+c2s(o.m.tot)+(o.m.l.length>1?' em '+o.m.l.length+' vezes':''):'estimado: '+c2s(o.x.cheio)+', ou '+c2s(o.x.vista)+' à vista')+'</small>'+
+   '<div class="chips">'+(o.m&&o.m.cotas?b('multas','Como no Multas'):'')+b('1','À vista')+b('3','3 vezes')+b('meu','Do meu jeito')+b('nao','Não pôr')+'</div>';
+  o.ps.forEach(function(p,j){h+=p.ok?'<div class="pr ok"><span>'+(j+1)+'ª</span><i>paga ✓ '+esc(dbr(p.d))+'</i><b>'+c2s(p.v)+'</b></div>':
+   '<div class="pr"><span>'+(j+1)+'ª</span><input type="date" id="id_'+i+'_'+j+'" value="'+p.d+'" aria-label="Data da '+(j+1)+'ª parcela" onchange="ipvMexeu()"><input class="money" inputmode="decimal" id="iv_'+i+'_'+j+'" value="'+c2in(p.v)+'" aria-label="Valor da '+(j+1)+'ª parcela" onfocus="this.select()" oninput="ipvMexeu()"><button type="button" aria-label="Tirar a '+(j+1)+'ª parcela" onclick="ipvTira('+i+','+j+')">×</button></div>'});
+  if(o.ps.length)h+='<button type="button" class="mais1" onclick="ipvMais('+i+')">+ parcela</button>';h+='</div>'});
+ h+='<div class="ipE" id="ipvEf"></div><button class="btn sxPrim" onclick="ipvSalva()">Salvar</button>';
+ var sh=document.getElementById('sheet'),ab=document.getElementById('ov').classList.contains('open'),st=ab&&sh?sh.scrollTop:0;abrir(h);if(ab&&sh)sh.scrollTop=st;ipvEfeito()}
+function ipvSalva(){ipvLe();var Y=IPV.Y,n=0,ruim=null;IPV.cs.forEach(function(o){o.ps.forEach(function(p){if(!p.ok&&(!(p.v>0)||!p.d))ruim=o})});if(ruim){toast('Falta valor ou data no '+ruim.c.nome.split(' ')[0]);return}
+ S.ipvaOp=Object.assign({},S.ipvaOp||{});S.ipvaVi=S.ipvaVi||{};
+ IPV.cs.forEach(function(o){var k=_ipK(Y,o.c.id),fica={};if(!o.modo)return;if(o.modo==='nao')S.ipvaOp[k]='nao';else{delete S.ipvaOp[k];delete S.ipvaOp[Y]}
+  o.ps.forEach(function(p,j){var a=p.id?porId(S.avulsas,p.id):null,np=o.ps.length,base=(o.modo==='1'||o.modo==='3')&&!o.m?1:0;
+   if(!a){a=ipvaNovo(o.c,Y,p.v,p.d,j,{});S.avulsas.push(a);p.id=a.id}else if(!p.ok&&(a.valor!==p.v||a.data!==p.d))editar(a,{valor:p.v,data:p.d});
+   fica[a.id]=1;if(!p.ok){var seg=o.m&&(o.m.cotas?(o.m.l[j]&&o.m.l[j].v===p.v):Math.abs(soma(o.ps,function(q){return q.v})-o.m.tot)<=1);a.ipva=Object.assign({},a.ipva,{i:j,n:np,v:seg||base?p.v:(a.ipva.est&&a.valor===a.ipva.v?p.v:a.ipva.v),d:p.d,mu:seg?1:0,est:base||(!o.m&&a.ipva.est&&a.valor===a.ipva.v)?1:0});if(!seg&&!a.ipva.est)a.ipva.v=-1}n++});
+  ipvaMeus(o.c.id,Y).forEach(function(a){if(!fica[a.id]&&!ipvaPago(a))editar(a,{del:true,delEm:hoje()})});if(o.m)S.ipvaVi[k]=o.m.sig});
+ save();fechar();render();toast(n?'IPVA na Agenda':'Pronto')}
+/* na janela da parcela e na aba Carros */
+(function(){var d0=uniDesenha;uniDesenha=function(){d0.apply(this,arguments);try{var a=U&&U.kind==='avulsa'?porId(S.avulsas,U.id):null,sh=document.getElementById('sheet');if(!a||!a.ipva||U.modo||!sh)return;var s=sh.querySelector('.sxS');if(s&&U.resta>0)s.insertAdjacentHTML('beforeend',' · '+esc(avQuem(a)));
+  if(U.resta>0&&a.ipva.pg&&U.data===hoje()&&!U.verQuando){U.data=a.ipva.pg;var c=sh.querySelector('.sxCap b');if(c)c.textContent=dlab(U.data)}
+  var r=sh.querySelector('.sxLk.red'),b='<button class="btn sec" style="margin-top:16px" onclick="abrirIpva()">Mudar como vou pagar o IPVA</button>';if(r)r.insertAdjacentHTML('beforebegin',b);else sh.insertAdjacentHTML('beforeend',b)}catch(e){}};
+ var v0=vCarros;vCarros=function(){var h=v0.apply(this,arguments),Y=ipvaAno();if(!Y||!carrosAtivos().some(function(c){return c.gpk&&ipvaCarro(c,Y)}))return h;var i=h.lastIndexOf('<button class="btn sec" onclick="abrirCarro()">');return i<0?h:h.slice(0,i)+'<button class="btn sec" onclick="abrirIpva()">IPVA '+Y+'</button>'+h.slice(i)}})();
+
+/* ---------- manutenção que o motorista já descontou na semanal ---------- */
+var _DOMOT=/^(mecanico|eletricista|borracheiro|lanterneiro|pintor|capoteiro|oficina|auto ?eletrica) d[oae] |motorista/;
+/* sua parte do que o motorista pagou na oficina dele: peça sem loja e mão de obra do "mecânico do fulano" */
+function manMotorista(car,ym){var tot=0;if(!car||!car.gpk||!EXT.manut)return 0;Object.keys(EXT.manut).forEach(function(id){var m=EXT.manut[id];if(!m||normPlaca(m.carro)!==car.gpk)return;var mot=String(m.motorista||'').trim();if(!mot||/guimas/i.test(mot))return;
+  var bl=(m.blocos||[]).filter(Boolean);if(!bl.some(function(b){return _DOMOT.test(_sa(b.nome).trim())}))return;
+  var leg=_iso(m.dataFim)||_iso(m.dataIni),dv=(m.divMot===0||m.divMot===50||m.divMot===100)?m.divMot:50,v=0;
+  (m.pecas||[]).forEach(function(p){if(!p||p.pendenteFinanceiro)return;var lj=_sa(p.loja).trim();if(lj&&!/motorista/.test(lj))return;if(ymOf(_iso(p.data)||_iso(m.dataPecasPadrao)||leg)===ym)v+=Number(p.valor)||0});
+  bl.forEach(function(b){if(b.pendenteFinanceiro||!_DOMOT.test(_sa(b.nome).trim()))return;if(ymOf(_iso(b.dataFim)||_iso(b.dataIni)||leg)===ym)v+=Number(b.valor)||0});
+  tot+=Math.round(Math.round(v*100)*(100-dv)/100)});return tot}
+/* (o que você mesmo pagou por Pix ou cartão não foi descontado pelo motorista: sai da conta) */
+/* quanto as semanas do mês ficaram abaixo do contrato porque você combinou um valor menor ou apagou a semana (diária não conta) */
+function semanaAbaixo(car,ws){return soma(ws,function(x){var a=semAj(car.id,x.sem),c=x.contrato||0;if(!c||a.adiada||/di[aá]ria/i.test(a.motivo||''))return 0;if(a.apagada)return x.valor>0?0:c;return a.valor!=null&&a.valor<c?c-a.valor:0})}
+(function(){var c0=contaCarro;contaCarro=function(car,ym){var k=c0.apply(this,arguments);try{if(!usaGestao(car)||!k.manSua)return k;var x=Math.min(semanaAbaixo(car,k.ws),Math.max(0,manMotorista(car,ym)-k.abat-(k.extManT||0)),Math.max(0,k.manSua-k.abat));
+  if(x>0){k.abAuto=x;k.abat+=x;var n=Math.max(0,k.manSua-k.abat);k.res+=k.manConsid-n;k.manConsid=n}}catch(e){}return k};
+ var d0=abrirDetCarro;abrirDetCarro=function(id){var r=d0.apply(this,arguments);try{var car=carro(id),k=contaCarro(car,M),sh=document.getElementById('sheet'),el=sh&&sh.querySelector('.sxDet[data-k="carRes"]');if(!el)return r;var h='',nm=primeiroNome((situacaoCarro(car)||{}).motorista||'')||'O motorista',md=mediaReal(car);
+   if(k.abAuto>0)h+='<div class="sxAviso">'+ico('ok')+'<div>'+esc(nm)+' já descontou <b>'+c2s(k.abAuto)+'</b> de manutenção nas semanais. Como esse dinheiro nem entrou, não tiro de novo do lucro.</div></div>';
+   if(md)h+='<div class="sxAviso">'+ico('part')+'<div>Nas últimas '+md.n+' semanas entrou <b>'+c2s(md.rec)+'</b> dos '+c2s(md.ct)+' do contrato: média de <b>'+c2s(md.med)+'</b> por semana.</div></div>';
+   if(h)el.insertAdjacentHTML('afterend',h)}catch(e){}return r}})();
+/* o que entrou de verdade nas últimas 8 semanas com contrato e motorista */
+function mediaReal(car){if(!usaGestao(car))return null;var t=hoje(),y=ymOf(t),n=0,rec=0,ct=0;for(var i=0;i<4&&n<8;i++){itensMes(addM(y,-i)).filter(function(x){return x.kind==='carro'&&x.id===car.id&&x.sem<t&&x.sem>=addM(S.inicio,-1)+'-28'&&x.motorista&&x.contrato>0}).sort(function(a,b){return a.sem<b.sem?1:-1}).forEach(function(x){if(n>=8)return;if(primeiroNome(x.motorista)!==primeiroNome((situacaoCarro(car)||{}).motorista||''))return;n++;ct+=x.contrato;rec+=(x.multaInfo&&x.multaInfo.rec)||0})}
+ return n>=6&&rec<ct*.9?{n:n,rec:rec,ct:ct,med:Math.round(rec/n)}:null}
+function seMedia(p){return _mz('media'+p.ate,function(){return _seMedia(p)})}
+function _seMedia(p){var h='';try{carrosAtivos().forEach(function(car){var md=mediaReal(car);if(!md)return;var ac=0,mn=null,dia='';Object.keys(p.dias).sort().forEach(function(d){p.dias[d].itens.forEach(function(x){if(x.kind==='carro'&&x.id===car.id&&x.cert==='provavel')ac+=Math.max(0,x.resta-md.med)});var s=p.dias[d].saldo-ac;if(mn==null||s<mn){mn=s;dia=d}});
+  if(ac>0)h+='<div class="lvK"><span>Se o '+esc(car.nome.split(' ')[0])+' pagar a média dele ('+'R$ '+Math.round(md.med/100)+')</span><b'+(mn<0?' class="neg"':'')+'>'+(mn<0?'faltam '+c2s(-mn):c2s(mn))+'</b></div>'})}catch(e){}return h}
+
+/* ---------- PARCELAS: quanto falta e quando acaba ---------- */
+var PCM='';
+function parcMeses(){var y0=ymOf(hoje()),o=[],pg=viv(S.cartoes).some(function(c){var x=fatura(c.id,y0);return x.valor>0&&x.pago>0});if(pg)y0=addM(y0,1);
+ for(var i=0;i<40;i++){var ym=addM(y0,i),r={ym:ym,v:0,mq:0,n:0,fim:[]};viv(S.cartoes).forEach(function(c){itensFatura(c.id,ym).forEach(function(it){if(it.kind!=='lanc'||!(it.n>1)||it.pai)return;r.v+=it.v;r.n++;var mq=/maquininha/i.test((it.l&&it.l.cat)||'');if(mq)r.mq+=it.v;if(it.i===it.n)r.fim.push({nome:it.nome,v:it.v,n:it.n,c:c.nome,id:it.l.id,mq:mq})})});o.push(r)}
+ while(o.length&&!o[o.length-1].n)o.pop();return o}
+function vParc(){var h=segCT(),ms=parcMeses();if(!ms.length)return h+'<div class="card"><div class="empty">Nenhuma parcela sua daqui para a frente.</div></div>';
+ var tot=soma(ms,function(m){return m.v}),mq=soma(ms,function(m){return m.mq}),mx=Math.max.apply(null,ms.map(function(m){return m.v})),ul=ms[ms.length-1];if(!ms.some(function(m){return m.ym===PCM}))PCM=ms[0].ym;
+ var s=ms.filter(function(m){return m.ym===PCM})[0],ix=ms.indexOf(s),nx=ms[ix+1];
+ h+='<div class="lv lvPc" style="cursor:default"><div class="lvL"><span>Parcelas suas, de '+esc(mesSo0(ms[0].ym))+' em diante</span></div><div class="lvV">'+splitC(c2s(tot))+'</div><div class="lvS">sem parcelar nada novo, a última é em <b>'+esc(_mesDe(ul.ym))+'</b></div>'+
+  '<div class="pcB" role="group" aria-label="Parcelas por mês">'+ms.map(function(m,i){var a=Math.max(4,Math.round(m.v/mx*138));return '<button type="button" class="'+(m.ym===PCM?'on':'')+'" onclick="PCM=\''+m.ym+'\';render()" aria-label="'+esc(mesNome(m.ym))+': '+c2s(m.v)+'"><em>'+(m.v/100000).toLocaleString('pt-BR',{minimumFractionDigits:1,maximumFractionDigits:1})+'</em><i style="height:'+a+'px;animation-delay:'+(i*35)+'ms">'+(m.mq?'<u style="height:'+Math.round(m.mq/m.v*100)+'%"></u>':'')+'</i><span>'+MESES[+m.ym.slice(5,7)-1].slice(0,3)+'</span></button>'}).join('')+'</div>'+
+  '<div class="pcLg">'+(mq?'<span>compras</span><span class="m">maquininha '+c2s(mq)+'</span>':'')+'<em>em mil reais</em></div>'+'<div style="height:10px"></div></div>';
+ var cai=soma(s.fim,function(f){return f.v});
+ h+=secN(esc(capi(mesNome(s.ym)))+' <em>'+c2s(s.v)+'</em>',s.fim.length?'<div class="sub" style="padding:10px 0 4px;line-height:1.45">'+(s.fim.length===1?'Acaba 1 parcela':'Acabam '+s.fim.length+' parcelas')+': '+(nx?'<b style="color:var(--tx)">'+c2s(cai)+'</b> a menos por mês a partir de '+esc(mesSo0(nx.ym))+'.':'é a última.')+'</div>'+
+   s.fim.slice().sort(function(a,b){return b.v-a.v}).map(function(f){return '<div class="rn tap" onclick="abrirLanc(\''+f.id+'\')"><div class="g"><div class="t">'+esc(f.nome)+'</div><div class="s">'+f.n+'x · '+esc(f.c)+'</div></div><div class="v">'+c2s(f.v)+'</div></div>'}).join(''):'<div class="sub" style="padding:12px 0">Nenhuma parcela acaba neste mês.</div>');
+ return h}
+
+/* ---------- lançar: parcelado mostra até quando vai, e quando vale a pena esperar ---------- */
+function lcFalta(a,b){return b<0?'Com isso vai faltar <b class="neg">'+c2s(-b)+'</b> até '+esc(dbr(limLivre()))+(a<0?' (já faltava '+c2s(-a)+')':'')+'.':'Com isso não falta mais: o livre vai para <b>'+c2s(b)+'</b>.'}
+function _mesDe(ym){return mesSo0(ym)+' de '+ym.slice(0,4)}
+(function(){var e0=lcEfeitoJa;lcEfeitoJa=function(){e0.apply(this,arguments);try{var el=document.getElementById('lcEf'),n=NU;if(!el||!n||n.edit||n.tipo!=='out'||!ehCartao(n.meio)||n.de==='pai'||!(LC.cent>0))return;
+  var c=cartao(n.meio),d=n.data||hoje(),ym=faturaDe(c,d),pc=+n.parc||1,v=LC.cent,a=lcLivre(null),b=lcLivre({o:{id:'_lcSim',tipo:'gasto',valor:v,data:d,desc:'',meio:n.meio,cat:n.cat||'Outros',de:'eu',parc:pc,criado:0}});if(a==null||b==null)return;
+  var h=(pc>1?'Primeira parcela':'Vence')+' <b>'+esc(dcurto(fatura(c.id,ym).vence))+'</b>'+(pc>1?', '+c2s(parcV(v,pc,1))+' por mês até <b>'+esc(_mesDe(addM(ym,pc-1)))+'</b>':'')+'. ';
+  h+=b===a?'O livre de verdade não muda.':(a<0||b<0)?lcFalta(a,b):'O livre de verdade cai para <b>'+c2s(b)+'</b>.';
+  if(v>=20000&&b<a)for(var i=1;i<=35;i++){var q=addD(hoje(),i);if(faturaDe(c,q)>ym){h+='<span class="lcDica">Comprando a partir de <b>'+esc(dcurto(q))+'</b>, só vence em '+esc(dcurto(fatura(c.id,faturaDe(c,q)).vence))+'.</span>';break}}
+  el.innerHTML=h}catch(e){}}})();
 try{render()}catch(e){}
 </script>
 
