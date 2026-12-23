@@ -321,7 +321,7 @@ if(document.readyState==='complete')pronto();else window.addEventListener('load'
    Os dados ficam SÓ neste aparelho (localStorage + IndexedDB). O código não
    contém nenhum dado pessoal: tudo entra pelo app ou pelo arquivo de backup.
    ===================================================================== */
-var VER_NOVA=0,APP_VER=107, APP_DATE='23/12/2026', KEY='finH_estado_v1', KEY_ATUAL='finH_estado_v1', PREVIA=0;
+var VER_NOVA=0,APP_VER=108, APP_DATE='23/12/2026', KEY='finH_estado_v1', KEY_ATUAL='finH_estado_v1', PREVIA=0;
 /* a abertura mostra sempre a versão de verdade */
 try{document.getElementById('hVer').textContent='v'+APP_VER}catch(e){}
 /* v91: na prévia, sempre uma cópia fresca dos dados do app (só leitura do app de verdade) */
@@ -4005,6 +4005,247 @@ function _mesDe(ym){return mesSo0(ym)+' de '+ym.slice(0,4)}
   el.innerHTML=h}catch(e){}}})();
 try{render()}catch(e){}
 </script>
+<style id="v108css">
+/* ===== v108 (Hudson 23/12/2026): Seu mês (resultado) e Plano ===== */
+.plVt{display:inline-flex;align-items:center;gap:4px;border:0;background:none;color:var(--tx2);font:inherit;font-size:15px;font-weight:600;min-height:44px;padding:0 8px 0 0}
+.plNeg .lvV{color:#FF8A84}.plNeg .lvV .cts{color:#a7615e}
+.plSl{margin:16px 0 0;border-top:1px solid rgba(255,255,255,.08);padding:14px 0 2px}.plSl .l{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:15px}.plSl .l b{font-weight:650;font-variant-numeric:tabular-nums;white-space:nowrap}.plSl small{display:block;font-size:13px;color:var(--tx2);margin:2px 0 0;line-height:1.4}
+.plSl input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:36px;background:none;margin:4px 0 0;padding:0;border:0}
+.plSl input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:linear-gradient(90deg,#F2F3F4 var(--p,50%),rgba(255,255,255,.14) var(--p,50%))}
+.plSl input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:28px;height:28px;margin-top:-11px;border-radius:50%;background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.5);border:0}
+.plSl:first-child{border-top:0;margin-top:0}.plCt{margin-top:12px!important}.lvV.gr{font-size:46px;white-space:nowrap}
+.plVo{border:0;background:rgba(255,255,255,.08);color:var(--tx);font:inherit;font-size:14px;font-weight:600;border-radius:99px;min-height:40px;padding:0 14px;margin:8px 0 6px}
+.plB{display:flex;align-items:stretch;gap:5px;height:176px;margin:14px 0 0;position:relative}
+.plB button{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;background:none;border:0;padding:0;color:var(--tx2);font:inherit;font-size:12.5px;cursor:pointer}
+.plB .a{flex:1;width:100%;position:relative}.plB .a i{position:absolute;left:50%;transform:translateX(-50%);width:100%;max-width:26px;background:rgba(242,243,244,.3);border-radius:7px}.plB .a i.n{background:rgba(255,138,132,.45)}.plB .on .a i{background:#F2F3F4}.plB .on .a i.n{background:#FF8A84}.plB .on{color:var(--tx);font-weight:650}
+.plB .z{position:absolute;left:0;right:0;height:1px;background:rgba(255,255,255,.16);pointer-events:none}
+.plL{display:flex;justify-content:space-between;gap:12px;padding:11px 0;border-top:1px solid rgba(255,255,255,.07);font-size:15px}.plL:first-child{border-top:0}.plL span{color:var(--tx2);min-width:0}.plL b{font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}.plL.t b,.plL.t span{color:var(--tx);font-weight:650}.plL b.neg,.plL.t b.neg{color:#FF8A84}.plL b.pos,.plL.t b.pos{color:var(--grn)}.plL small{display:block;font-size:13px;color:var(--tx3);margin-top:1px;font-weight:400}
+.plA{display:flex;align-items:center;gap:12px;padding:13px 0;border-top:1px solid rgba(255,255,255,.07)}.plA:first-child{border-top:0}.plA .g{flex:1;min-width:0;font-size:15.5px;line-height:1.35}.plA .g small{display:block;color:var(--tx2);font-size:13.5px;margin-top:2px}.plA button{flex:none;border:0;border-radius:99px;min-height:42px;padding:0 15px;background:#F2F3F4;color:#0B0C0E;font:inherit;font-size:14px;font-weight:650}
+.plO{display:flex;align-items:center;gap:12px;padding:9px 0}.plO .g{flex:1;min-width:0}.plO .g>span{display:flex;justify-content:space-between;gap:10px;font-size:15px}.plO b{font-weight:600;font-variant-numeric:tabular-nums}.plO i{display:block;height:5px;border-radius:3px;background:rgba(242,243,244,.55);margin-top:7px}
+.plM{font-size:17px;font-weight:650;letter-spacing:-.2px;padding:0 0 4px}.plM+.plL{border-top:0}
+.plN{font-size:13px;color:var(--tx3);line-height:1.45;padding:10px 0 12px}
+.plQ{display:flex;align-items:center;gap:10px;margin:10px 0 4px}.plQ label{flex:1;font-size:14.5px;color:var(--tx2);line-height:1.35}.plQ input.money{flex:0 0 138px!important;width:138px!important;min-width:0!important;margin:0!important;height:48px;border:1px solid rgba(255,255,255,.09);border-radius:14px;background:rgba(255,255,255,.06);color:var(--tx);font:600 17px var(--disp,-apple-system);text-align:right;padding:0 12px;-webkit-appearance:none;appearance:none}
+.plBig{font-size:30px;font-weight:300;letter-spacing:-1px;font-variant-numeric:tabular-nums;margin:2px 0 0}.plBig.neg{color:#FF8A84}
+/* ---- Seu mês ---- */
+.evC{margin:12px 0 0;border-radius:26px;padding:16px;background:var(--card);border:1px solid var(--vidro);box-shadow:inset 0 1px 0 rgba(255,255,255,.12);display:block;width:100%;color:var(--tx);font:inherit;text-align:left;cursor:pointer}
+.evC .r{display:flex;align-items:center;gap:14px}.evC .g{flex:1;min-width:0}.evC small{display:block;font-size:13.5px;color:var(--tx2)}.evC small.evOk{color:var(--grn)}.evC strong{display:block;font-size:20px;font-weight:650;letter-spacing:-.4px;margin:4px 0 3px;font-variant-numeric:tabular-nums}.evC svg:not(.ico){flex:none;width:80px;height:42px;overflow:visible}
+.evOk{color:var(--grn)}
+.evP{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 0}.evP span{display:inline-flex;align-items:center;gap:5px;font-size:12.5px;font-weight:600;padding:0 10px 0 8px;min-height:32px;border-radius:99px;background:rgba(255,255,255,.07)}.evP .ico{width:15px;height:15px;color:var(--grn);stroke-width:2.4}
+.evH{cursor:default!important;padding-bottom:14px!important}.evH .lvS b.evOk{color:var(--grn)}
+.evG{position:relative;height:150px;margin:16px 0 0;touch-action:pan-y}.evG svg{width:100%;height:128px;display:block;overflow:visible}.evG .x{display:flex;justify-content:space-between;font-size:12px;color:var(--tx3);margin-top:6px}
+.evG path{fill:none;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}.evG .a{stroke:rgba(242,243,244,.32);stroke-width:2}.evG .b{stroke:#F2F3F4;stroke-width:2.5}
+.evT{position:absolute;top:-6px;pointer-events:none;background:#2A2C30;border:1px solid var(--vidro);border-radius:12px;padding:7px 10px;font-size:12.5px;line-height:1.45;white-space:nowrap;color:var(--tx2);opacity:0;transition:opacity .15s}.evT b{color:var(--tx);font-weight:600;font-variant-numeric:tabular-nums}.evT.on{opacity:1}
+.evL{display:flex;gap:16px;font-size:13px;color:var(--tx2);margin:2px 0 0}.evL span::before{content:'';display:inline-block;width:14px;height:3px;border-radius:2px;margin:0 6px 3px 0;background:#F2F3F4}.evL .a::before{background:rgba(242,243,244,.32)}
+.evDia{margin:14px 0 0;border-top:1px solid rgba(255,255,255,.08);padding:13px 0 0;font-size:15px;line-height:1.4;color:var(--tx2)}.evDia b{color:var(--tx);font-weight:650}
+.ev2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0 0}.evB{border-radius:24px;padding:14px 14px 12px;background:var(--card);border:1px solid var(--vidro);box-shadow:inset 0 1px 0 rgba(255,255,255,.12);min-width:0}.evB small{display:block;font-size:13.5px;color:var(--tx2)}.evB strong{display:block;font-size:22px;font-weight:600;letter-spacing:-.5px;margin:4px 0 12px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.evBr{display:flex;align-items:flex-end;gap:8px;height:74px}.evBr div{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;font-size:12px;color:var(--tx3);gap:5px}.evBr i{display:block;width:100%;max-width:24px;border-radius:4px 4px 0 0;background:rgba(242,243,244,.28);min-height:3px}.evBr .on{color:var(--tx);font-weight:650}.evBr .on i{background:#F2F3F4}.evBr em{font-style:normal;font-size:11px;color:var(--tx3);font-weight:500;white-space:nowrap}
+.evR{display:flex;align-items:center;gap:12px;width:100%;border:0;background:none;color:var(--tx);font:inherit;text-align:left;padding:11px 0;border-top:1px solid rgba(255,255,255,.07);cursor:pointer}.evR:first-child{border-top:0}.evR .g{flex:1;min-width:0;font-size:15.5px}.evR .g small{display:block;font-size:13.5px;color:var(--tx2);margin-top:1px}.evR .v{text-align:right;font-size:14.5px;font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums}.evR .v small{display:block;font-weight:500;font-size:12.5px;color:var(--tx3)}
+</style>
+<script id="v108js">
+/* ===== v108 (Hudson 23/12/2026) — PLANO =====
+   O "livre de verdade" só conhece o que já está marcado. O Plano soma o que sempre acontece e ninguém marca:
+   o gasto do dia a dia e a manutenção dos seus carros, medidos no que você já gastou (nada de meta inventada).
+   Só lê e simula: nada aqui grava lançamento. A única coisa guardada é o valor de quitação que você digitar. */
+var PL={seg:'ano',vida:null,man:null,mes:'',ipva:''},_plFora={'Carros':1,'Maquininha (dívida)':1,'Financiamentos':1,'Seguros':1,'Juros e taxas':1,'Telefone e internet':1,'Assinaturas':1,'Academia':1,'Multas e débitos':1,'Documentação':1};
+/* gasto do dia a dia: compras suas à vista (qualquer meio), fora carro, dívida e conta fixa. Estorno desconta. Média dos últimos 60 dias */
+function plVida(){return _mz('plVida',function(){var t=hoje(),i0=addD(t,-60),i1=S.inicio+'-01',ini=i0>i1?i0:i1,n=Math.max(1,diffD(ini,t)),v=0,q=0,mo={},ct={};
+ viv(S.lanc).forEach(function(l){if(l.tipo!=='gasto'||l.de==='pai'||l.data<ini||l.data>=t||(+l.parc||1)>1||l.carro||_plFora[l.cat]||!l.valor)return;var c=cartao(l.meio),k=c?(c.limiteDe&&cartao(c.limiteDe)?c.limiteDe:c.id):'';v+=l.valor;if(l.valor>0)q++;mo[k]=(mo[k]||0)+l.valor;ct[l.cat||'Outros']=(ct[l.cat||'Outros']||0)+l.valor});
+ var ks=Object.keys(mo).filter(function(k){return mo[k]>0}),ms=soma(ks,function(k){return mo[k]})||1;
+ return {dia:Math.round(v/n),mes:Math.round(v/n*365/12),dias:n,n:q,meios:ks.map(function(k){return {c:k,p:mo[k]/ms}}),cats:Object.keys(ct).filter(function(k){return ct[k]>0}).map(function(k){return {n:k,mes:Math.round(ct[k]/n*365/12)}}).sort(function(a,b){return b.mes-a.mes})}})}
+/* manutenção (a sua parte, pelo Gestão) nos últimos 12 meses fechados, desde que o carro começou a rodar com você */
+function plMan(car){var y=ymOf(hoje()),l=[];for(var i=12;i>=1;i--){var ym=addM(y,-i);l.push({ym:ym,v:soma(extManut(car,ym).mes,function(m){return m.sua})})}
+ while(l.length>1&&!l[0].v)l.shift();var t=soma(l,function(x){return x.v}),mx=l.reduce(function(a,b){return b.v>a.v?b:a},{v:0}),n=l.length;
+ return {tot:t,n:n,med:Math.round(t/n),comum:n>2?Math.round((t-mx.v)/(n-1)):Math.round(t/n),pior:mx}}
+function plCars(){return carrosAtivos().filter(function(c){return c.gpk&&extCarro(c)})}
+function plManT(){return _mz('plMan',function(){var cs=plCars();return {comum:soma(cs,function(c){return plMan(c).comum}),med:soma(cs,function(c){return plMan(c).med}),ok:cs.length>0&&!!EXT.manut}})}
+/* quando sai o dinheiro de uma compra feita no dia d: nos meios que você usa de verdade ou, para comparar, sempre no cartão que vence mais longe */
+function plVence(longe){return _mz('plVc'+(longe?1:0),function(){var m={},ms=plVida().meios,cs=[],ve=function(c,d){return diaNoMes(faturaDe(c,d),+c.vence||1)};if(longe)try{cs=rankCartoes().filter(function(x){return !x.ultimo&&!x.baixo}).map(function(x){return x.c})}catch(e){}
+ return function(d){if(m[d])return m[d];if(!longe||!cs.length)return m[d]=ms.map(function(x){var c=x.c&&cartao(x.c);return {d:c?ve(c,d):d,p:x.p}});var b=d;cs.forEach(function(c){var v=ve(c,d);if(v>b)b=v});return m[d]=[{d:b,p:1}]}})}
+function plIni(){return addM(ymOf(hoje()),1)}
+function plFim(){return addD(addM(plIni(),12)+'-01',-1)}
+function plProj(){return _mz('plProj',function(){return projecaoAte(plFim())})}
+function plIpva(){var F=null;try{F=ipvaFalta()}catch(e){}return F}
+/* simula: o que já está marcado + dia a dia + manutenção + IPVA que você ainda não decidiu */
+function plSim(o){var p=plProj();if(p.saldo==null)return null;var t=hoje(),fim=plFim(),ven=plVence(o.longe),out={},vd=Math.round(o.vida*12/365),mn=o.man*12/365,F=plIpva(),cum=0,frac=0,r={min:null,dia:null,falta:null,m:{},ipva:0};
+ function tira(d,v,k){if(d>fim)return;(out[d]=out[d]||{v:0,man:0,ip:0})[k]+=v}
+ for(var d=addD(t,1);d<=fim;d=addD(d,1)){ven(d).forEach(function(x){tira(x.d,vd*x.p,'v')});frac+=mn;var q=Math.floor(frac);frac-=q;tira(d,q,'man')}
+ if(F&&o.ipva!=='nao')F.l.forEach(function(x){if(o.ipva==='3')[0,1,2].forEach(function(i){tira(x.ds[i],parcV(x.cheio,3,i),'ip')});else tira(x.ds[0],x.vista,'ip')});
+ var ant=p.saldo;
+ for(d=t;d<=fim;d=addD(d,1)){var x=out[d],D=p.dias[d],ym=ymOf(d),m=r.m[ym]||(r.m[ym]={ym:ym,ini:ant,ent:0,fat:0,fix:0,out:0,v:0,man:0,ip:0});if(x){cum+=x.v+x.man+x.ip;m.v+=x.v;m.man+=x.man;m.ip+=x.ip}
+  D.itens.forEach(function(i){if(i.sinal>0){if(i.cert==='provavel')m.ent+=i.resta}else if(i.kind==='fatura')m.fat+=i.resta;else if(i.kind==='fixa')m.fix+=i.resta;else if(i.kind==='avulsa'&&(porId(S.avulsas,i.id)||{}).ipva)m.ip+=i.resta;else m.out+=i.resta});
+  var s=Math.round(D.saldo-cum);m.fim=s;if(m.min==null||s<m.min){m.min=s;m.dMin=d}if(r.min==null||s<r.min){r.min=s;r.dia=d}if(s<0&&!r.falta)r.falta=d;ant=s}
+ r.meses=Object.keys(r.m).sort().map(function(k){var m=r.m[k];m.sobra=m.fim-m.ini;return m});
+ return r}
+function plOpt(x){var v=plVida(),m=plManT();return Object.assign({vida:PL.vida==null?v.mes:PL.vida,man:PL.man==null?m.comum:PL.man,ipva:'vista'},x||{})}
+function plAgora(){return _mz('plSim|'+PL.vida+'|'+PL.man,function(){return plSim(plOpt())})}
+function plPronto(){return !vazio()&&saldoTotal()!=null&&!!(EXT&&EXT.manut)&&plVida().n>=10}
+
+/* ---------- onde entra no app ---------- */
+(function(){var v0=vHoje;vHoje=function(){var h=v0.apply(this,arguments),i=h.indexOf('<div class="lvMes">');if(i<0)return h;return h.slice(0,i)+evCard()+h.slice(i)};
+ var m0=vMais;vMais=function(){if(TAB==='mes')return vMes();if(TAB==='plano')return vPlano();var h=m0.apply(this,arguments),k=h.indexOf('onclick="go(\'agenda\')"');if(k<0||!evOkMes(evMes()))return h;var j=h.lastIndexOf('<div',k);return h.slice(0,j)+'<div class="rn tap" onclick="EVM=\'\';go(\'mes\')"><div class="bub">'+ico('spark')+'</div><div class="g"><div class="t">Seu mês</div><div class="s">onde você gastou menos e o que está acabando</div></div><div class="v">›</div></div>'+h.slice(j)};
+ var r0=render;render=function(){var r=r0.apply(this,arguments);if(TAB==='plano'||TAB==='mes'){var t=document.getElementById('ttl');if(t)t.textContent=TAB==='mes'?'Seu mês':'Plano';evLiga()}return r}})();
+
+/* ---------- a página ---------- */
+function vPlano(){var h='<button type="button" class="plVt" onclick="go(\'mes\')">‹ Seu mês</button>';
+ if(!plPronto())return h+'<div class="card"><div class="empty">Lendo o Gestão. Volte em alguns segundos.</div></div>';
+ h+='<div class="seg">'+[['ano','O ano'],['carros','Carros'],['fin','Quitar']].map(function(o){return '<button class="'+(PL.seg===o[0]?'on':'')+'" onclick="PL.seg=\''+o[0]+'\';render()">'+o[1]+'</button>'}).join('')+'</div>';
+ return h+(PL.seg==='carros'?plCarros():PL.seg==='fin'?plFin():plAno())}
+function plAno(){return '<div id="plTopo">'+plTopo()+'</div>'+plSliders()+'<div id="plResto">'+plResto()+'</div>'}
+function plTopo(){var s=plAgora(),p=plProj();if(!s)return '';var f=!!s.falta,v=f?-s.min:s.min,ul=s.meses[s.meses.length-1];
+ return '<div class="lv'+(f?' plNeg':'')+'" style="cursor:default;padding-bottom:16px"><div class="lvL"><span>'+(f?'Falta, no seu ritmo':'Menor saldo do ano, no seu ritmo')+'</span></div><div class="lvV">'+splitC(c2s(v))+'</div><div class="lvS">'+(f?'no pior dia, <b>'+esc(dcurto(s.dia))+'</b>. Começa a faltar <b>'+esc(dcurto(s.falta))+'</b>':'em <b>'+esc(dcurto(s.dia))+'</b>, e em '+esc(_mesDe(ul.ym))+' você teria <b>'+c2s(ul.fim)+'</b>')+'.</div></div>'}
+function plSliders(){var v=plVida(),m=plManT(),o=plOpt(),mx=function(b){return Math.max(100000,Math.ceil(b*2/50000)*50000)},sl=function(id,tit,sub,val,base){var M_=mx(base);return '<div class="plSl"><div class="l"><span>'+tit+'</span><b id="plT_'+id+'">'+c2s(val).replace(',00','')+' por mês</b></div><small>'+sub+'</small><input type="range" id="plR_'+id+'" min="0" max="'+M_+'" step="5000" value="'+val+'" style="--p:'+(val/M_*100).toFixed(1)+'%" aria-label="'+tit+' por mês" oninput="plMexe(\''+id+'\',this)"></div>'};
+ return '<div class="card cn plCt" style="padding-top:2px;padding-bottom:10px">'+sl('vida','Dia a dia','seu ritmo nos últimos '+v.dias+' dias: '+c2s(v.dia)+' por dia',Math.round(o.vida/5000)*5000,v.mes)+(m.ok?sl('man','Manutenção dos carros','a sua parte num mês comum, pelo Gestão',Math.round(o.man/5000)*5000,m.comum):'')+
+ '<div id="plVo">'+plVolta()+'</div></div>'}
+function plVolta(){return PL.vida==null&&PL.man==null?'<div class="plN" style="padding:2px 0 4px">Arraste para ver o que muda. É só simulação, nada é gravado.</div>':'<button type="button" class="plVo" onclick="PL.vida=null;PL.man=null;render()">Voltar ao meu ritmo</button>'}
+function plNb(h){return String(h).replace(/R\$ /g,'R$\u00a0').replace(/([+−]) R\$/g,'$1\u00a0R$')}
+['plTopo','plResto','plCarros','plFin'].forEach(function(k){var f=window[k];window[k]=function(){return plNb(f.apply(this,arguments))}});
+var _plT=null;function plMexe(k,e){var v=+e.value;PL[k]=v;e.style.setProperty('--p',(v/+e.max*100).toFixed(1)+'%');var t=document.getElementById('plT_'+k);if(t)t.textContent=c2s(v).replace(',00','')+' por mês';clearTimeout(_plT);_plT=setTimeout(function(){var a=document.getElementById('plTopo'),b=document.getElementById('plResto'),c=document.getElementById('plVo');if(a)a.innerHTML=plTopo();if(b)b.innerHTML=plResto();if(c)c.innerHTML=plVolta()},60)}
+function plResto(){return plSaidas()+plMeses()+plOnde()+plMarcos()}
+/* de que é feito o dia a dia */
+function plOnde(){var v=plVida(),l=v.cats.slice(0,4),r=v.cats.slice(4),mx=l.length?l[0].mes:1;if(!l.length)return '';if(r.length)l.push({n:'Outros '+r.length,mes:soma(r,function(x){return x.mes}),o:1});
+ return secN('Para onde vai o dia a dia <em>por mês</em>',l.map(function(x){return '<div class="plO"><span class="bub">'+(x.o?'•••':icCat(x.n))+'</span><span class="g"><span>'+esc(x.n)+'<b>'+c2s(x.mes)+'</b></span><i style="width:'+Math.max(2,x.mes/mx*100).toFixed(1)+'%"></i></span></div>'}).join(''))}
+/* o que muda o dia do aperto (só o que existe de verdade nos seus dados) */
+function plSaidas(){var s=plAgora();if(!s||!s.falta)return '';var h='',m0=s.min,F=plIpva();
+ if(F){var a=plSim(plOpt({ipva:'3'})),pi=null;if(a){var v=a.min;var gan=v-m0,per=soma(F.l,function(x){return x.cheio-x.vista});if(gan>2000)h+='<div class="plA"><div class="g">IPVA em 3 vezes: <b>+ '+c2s(gan)+'</b><small>perde o desconto à vista, de '+c2s(per)+'</small></div><button type="button" onclick="abrirIpva()">Ver</button></div>'}}
+ var lg=plSim(plOpt({longe:1}));if(lg&&lg.min-m0>=10000)h+='<div class="plA"><div class="g">Dia a dia sempre no cartão que vence mais longe: <b>+ '+c2s(lg.min-m0)+'</b><small>só empurra a data, não diminui a conta</small></div><button type="button" onclick="abrirUsarHoje()">Qual é</button></div>';
+ var P=plProj(),at=[];Object.keys(P.dias).sort().forEach(function(d){if(d<=s.dia)P.dias[d].itens.forEach(function(x){if(x.sinal>0&&x.cert!=='provavel'&&x.resta>0)at.push({x:x,d:d})})});var tv=soma(at,function(a){return a.x.resta});
+ if(tv>=5000)h+='<div class="plA"><div class="g">Se entrar o que está incerto: <b>+ '+c2s(tv)+'</b><small>'+at.slice(0,3).map(function(a){return esc(tituloO(a.x))+(a.x.quem?' '+esc(a.x.quem):'')}).join(', ')+(at.length>3?' e mais '+(at.length-3):'')+'</small></div><button type="button" onclick="agendaEm(\'tudo\',\''+at[0].d+'\')">Ver</button></div>';
+ var vd=plVida(),lo=0,hi=plOpt().vida,al=null;if(hi>0){var z=plSim(plOpt({vida:0}));if(z&&!z.falta){for(var k=0;k<12;k++){var md=(lo+hi)/2,q=plSim(plOpt({vida:md}));if(q.falta)hi=md;else lo=md}al=lo}}
+ var c5=plOpt().vida>=50000?plSim(plOpt({vida:plOpt().vida-50000})):null;
+ if(al!=null)h+='<div class="plA"><div class="g">Só no dia a dia, o ano fecha sem faltar com até <b>'+c2s(Math.floor(al/5000)*5000).replace(',00','')+' por mês</b><small>hoje você gasta '+c2s(vd.mes).replace(/,\d\d$/,'')+'</small></div></div>';
+ else if(c5&&c5.min>m0)h+='<div class="plA"><div class="g">Cada R$ 500 a menos por mês no dia a dia: <b>+ '+c2s(c5.min-m0)+'</b><small>arraste a barra ali em cima para ver com o seu número</small></div></div>';
+ return secN('O que muda esse dia',h)}
+/* mês a mês */
+function plMeses(){var s=plAgora();if(!s)return '';var ms=s.meses.filter(function(m){return m.ym>=plIni()}).slice(0,12);if(!ms.some(function(m){return m.ym===PL.mes}))PL.mes=ms[0].ym;
+ var mx=Math.max(0,Math.max.apply(null,ms.map(function(m){return m.sobra}))),mn=Math.min(0,Math.min.apply(null,ms.map(function(m){return m.sobra}))),R=(mx-mn)||1,zero=mx/R*100,m=ms.filter(function(x){return x.ym===PL.mes})[0];
+ var h='<div class="plB">'+'<div class="z" style="top:calc((100% - 22px)*'+(zero/100).toFixed(4)+')"></div>'+ms.map(function(x){var a=Math.max(2.5,Math.abs(x.sobra)/R*100);return '<button type="button" class="'+(x.ym===PL.mes?'on':'')+'" onclick="PL.mes=\''+x.ym+'\';document.getElementById(\'plResto\').innerHTML=plResto()" aria-label="'+esc(mesNome(x.ym))+': '+c2s(x.sobra)+'"><span class="a"><i class="'+(x.sobra<0?'n':'')+'" style="height:'+a.toFixed(1)+'%;'+(x.sobra<0?'top:'+zero.toFixed(2)+'%':'bottom:'+(100-zero).toFixed(2)+'%')+'"></i></span>'+MESES[+x.ym.slice(5,7)-1].slice(0,3)+'</button>'}).join('')+'</div>';
+ var L=function(n,v,c,sm){return v?'<div class="plL'+(c||'')+'"><span>'+n+(sm?'<small>'+sm+'</small>':'')+'</span><b>'+(v<0?'− ':'')+c2s(Math.abs(v))+'</b></div>':''};
+ h+='<div style="margin-top:16px"><div class="plM">'+esc(capi(mesNome(m.ym)))+'</div>'+L('Entra',m.ent,'','semanais, salário e o que seu pai devolve')+L('Cartões, já comprado',-m.fat)+L('Contas fixas',-m.fix)+L('Outras contas marcadas',-m.out)+L('IPVA',-m.ip)+L('Dia a dia',-m.v)+L('Manutenção dos carros',-m.man)+'<div class="plL t"><span>'+(m.sobra<0?'Falta no mês':'Sobra no mês')+'</span><b class="'+(m.sobra<0?'neg':'pos')+'">'+c2s(Math.abs(m.sobra))+'</b></div><div class="plL"><span>Na conta no fim de '+esc(mesSo0(m.ym))+'</span><b'+(m.fim<0?' class="neg"':'')+'>'+(m.fim<0?'− ':'')+c2s(Math.abs(m.fim))+'</b></div></div>'+
+ '<div class="plN">Conta com os 3 carros alugados e pagando, e sem parcelar nada novo. O licenciamento fica de fora até sair o calendário.</div>';
+ return secN('Mês a mês <em>o que sobra ou falta</em>',h)}
+/* datas que saem sozinhas dos seus dados */
+function plMarcos(){var s=plAgora(),o=[],pc=parcMeses(),mq=pc.filter(function(m){return m.mq>0}).pop(),ul=pc[pc.length-1];if(!s)return '';
+ if(pc.length>1&&pc[0].v>pc[1].v)o.push([pc[1].ym,'Cartão: '+c2s(pc[0].v-pc[1].v)+' a menos de parcela','cai de '+c2s(pc[0].v)+' para '+c2s(pc[1].v)]);
+ if(mq)o.push([mq.ym,'Última parcela de maquininha','faltam '+c2s(soma(pc,function(m){return m.mq}))]);
+ if(ul)o.push([ul.ym,'Última parcela de cartão','se não parcelar nada novo']);
+ viv(S.fixas).forEach(function(f){if(f.fim&&f.fim>=ymOf(hoje())&&f.fim<=addM(ymOf(hoje()),18)&&!f.carro&&valorFixa(f,f.fim)>=3000){var an=/anuidade/i.test(f.nome);o.push([f.fim,'Última parcela: '+esc(f.nome),an?'peça desconto antes de renovar: são '+c2s(valorFixa(f,f.fim)*12)+' por ano':c2s(valorFixa(f,f.fim))+' a menos por mês, se não renovar'])}});
+ var ms=s.meses.filter(function(m){return m.ym>=plIni()}),y=addM(ymOf(hoje()),3),custo=soma(itensMes(y).filter(function(x){return x.kind==='fixa'}),function(x){return x.valor})+Math.round(plOpt().vida),k=-1;
+ for(var i=ms.length-1;i>=0;i--){if(ms[i].min>=custo)k=i;else break}if(k>=0)o.push([ms[k].ym,'Um mês de contas guardado','o saldo não desce mais de '+c2s(custo).replace(/,\d\d$/,'')+' (fixas e dia a dia)']);
+ if(!o.length)return '';o.sort(function(a,b){return a[0]<b[0]?-1:a[0]>b[0]?1:0});
+ return secN('O que vem pela frente',o.map(function(x){return '<div class="plL"><span style="color:var(--tx)">'+x[1]+'<small>'+x[2]+'</small></span><b>'+MESES[+x[0].slice(5,7)-1].slice(0,3)+'/'+x[0].slice(2,4)+'</b></div>'}).join(''))}
+
+/* ---------- carros: quanto cada um deixa num mês comum ---------- */
+/* dias com e sem contrato nos últimos 12 meses, desde o primeiro contrato do carro */
+function plOcup(c){var t=hoje(),i0=addD(t,-365),l=Object.keys(EXT.contratos||{}).map(function(k){return EXT.contratos[k]}).filter(function(k){return k&&normPlaca(k.carro)===c.gpk&&_iso(k.inicio)}).map(function(k){var e=_iso(k.encerradoEm);return [_iso(k.inicio),e||(/encerr/i.test(k.status||'')?_iso(k.fim)||t:t)]}).sort(function(a,b){return a[0]<b[0]?-1:1});
+ if(!l.length)return {tot:1,par:0};var ini=l[0][0]>i0?l[0][0]:i0,tot=Math.max(1,diffD(ini,t)),at=ini,par=0;l.forEach(function(x){if(x[1]<=at)return;if(x[0]>at)par+=diffD(at,x[0]);at=x[1]>t?t:x[1]});if(at<t)par+=diffD(at,t);return {tot:tot,par:par}}
+function plCarro(c){var inf=situacaoCarro(c)||{},ct=contratoAtual(c),sem=ct?semanalDoContrato(ct):0;if(!(sem>0))sem=+c.semanal||0;var y=ymOf(hoje()),fx=viv(S.fixas).filter(function(f){return f.carro===c.id&&fixaVigente(f,y)}),fin=soma(fx.filter(function(f){return f.cat==='Financiamentos'}),function(f){return f.valor}),seg=soma(fx.filter(function(f){return f.cat!=='Financiamentos'}),function(f){return f.valor}),ip=0,Y=ipvaAno();
+ try{var x=ipvaCarro(c,Y||(+hoje().slice(0,4)+1));if(x)ip=Math.round(x.vista/12)}catch(e){}var m=plMan(c),oc=plOcup(c),ent=Math.round(sem*52/12),par=Math.round(ent*oc.par/Math.max(1,oc.tot));
+ return {c:c,sem:sem,ent:ent,fin:fin,seg:seg,ip:ip,m:m,oc:oc,par:par,dx:ent-par-fin-seg-ip-m.med}}
+function plCarros(){var l=plCars().map(plCarro).sort(function(a,b){return b.dx-a.dx}),t=soma(l,function(x){return x.dx}),man=soma(l,function(x){return x.m.tot});
+ var h='<div class="lv" style="cursor:default;padding-bottom:16px"><div class="lvL"><span>Seus carros deixam por mês, em média</span></div><div class="lvV">'+splitC(c2s(t))+'</div><div class="lvS">pelo que aconteceu nos últimos 12 meses. Só a sua parte da manutenção foi <b>'+c2s(man)+'</b></div></div>';
+ l.forEach(function(x){var L=function(n,v,s){return v?'<div class="plL"><span>'+n+(s?'<small>'+s+'</small>':'')+'</span><b>'+(v<0?'− ':'')+c2s(Math.abs(v))+'</b></div>':''},md=null;try{md=mediaReal(x.c)}catch(e){}
+  h+=secN(esc(x.c.nome)+' <em'+(x.dx<0?' style="color:#FF8A84"':'')+'>'+(x.dx<0?'− ':'')+c2s(Math.abs(x.dx))+' por mês</em>',L('Semanal de '+c2s(x.sem).replace(',00',''),x.ent)+L('Tempo parado',-x.par,x.oc.par+' de '+x.oc.tot+' dias sem motorista')+L('Financiamento',-x.fin)+L('Seguro',-x.seg)+L('IPVA dividido no ano',-x.ip)+L('Manutenção, a sua parte',-x.m.med,c2s(x.m.tot)+' em '+x.m.n+' meses'+(x.m.pior.v>0?'; o pior foi '+esc(mesSo0(x.m.pior.ym))+', '+c2s(x.m.pior.v):''))+
+   (md?'<div class="plN" style="padding-bottom:4px">Nas últimas '+md.n+' semanas entrou em média '+c2s(md.med)+' por semana, abaixo do contrato.</div>':''))});
+ return h+'<div class="plN" style="padding:12px 4px">Contas pelo contrato e pela manutenção do Gestão. Caução, acerto e multa recebidos ficam de fora. O resultado mês a mês, com o que entrou de verdade, continua na aba Carros.</div>'}
+
+/* ---------- financiamentos: quanto rende adiantar ---------- */
+var CDI_AA=13.65,CDI_EM='dezembro de 2026';
+(function(){try{fetch('https://api.bcb.gov.br/dados/serie/bcdata.sgs.4389/dados/ultimos/1?formato=json').then(function(r){return r.json()}).then(function(j){var x=j&&j[0],v=x&&parseFloat(String(x.valor).replace(',','.'));if(v>1&&v<40){CDI_AA=v;CDI_EM=x.data}}).catch(function(){})}catch(e){}})();
+/* parcelas que faltam e quando vencem */
+function plParcs(f){var t=hoje(),o=[],y=ymOf(t);for(var i=0;i<90;i++){var ym=addM(y,i);if(f.fim&&ym>f.fim)break;if(!fixaVigente(f,ym)||fixaPagaNoMes(f,ym))continue;var d=diaNoMes(ym,+f.dia||1);o.push({ym:ym,d:d<t?t:d,v:valorFixa(f,ym)})}return o}
+/* taxa que transforma as parcelas que faltam no valor de quitação */
+function plTaxa(ps,q){var g=function(i){return soma(ps,function(p){return p.v/Math.pow(1+i,diffD(hoje(),p.d)/30.4375)})};if(!(q>0)||q>=g(0)||q<g(.1))return null;var a=0,b=.1;for(var k=0;k<60;k++){var m=(a+b)/2;if(g(m)>q)a=m;else b=m}return (a+b)/2}
+function plFin(){var fs=viv(S.fixas).filter(function(f){return f.cat==='Financiamentos'&&f.fim&&f.fim>=ymOf(hoje())}),h='',tt=0;
+ if(!fs.length)return '<div class="card"><div class="empty">Nenhum financiamento com prazo cadastrado.</div></div>';
+ fs.forEach(function(f){f._ps=plParcs(f);tt+=soma(f._ps,function(p){return p.v})});
+ h+='<div class="lv" style="cursor:default;padding-bottom:16px"><div class="lvL"><span>Parcelas que ainda faltam pagar</span></div><div class="lvV gr">'+splitC(c2s(tt))+'</div><div class="lvS">Quitar ou adiantar corta os juros do que ainda não venceu. Falta saber quanto o banco cobra hoje.</div></div>';
+ fs.forEach(function(f){var ps=f._ps,Q=f.quita||{},i=Q.i||null,q=!Q.v?0:i==null||Q.em===hoje()?Q.v:Math.round(soma(ps,function(p){return p.v/Math.pow(1+i,diffD(hoje(),p.d)/30.4375)})),tot=soma(ps,function(p){return p.v}),b='<div class="plL"><span>Faltam '+ps.length+' parcelas de '+c2s(f.valor)+'<small>última em '+esc(_mesDe(f.fim))+'</small></span><b>'+c2s(tot)+'</b></div>'+
+   '<div class="plQ"><label for="plq_'+f.id+'">Valor para quitar hoje<br><small style="color:var(--tx3)">'+(q&&i!=null&&Q.em!==hoje()?'calculado do que você informou em '+esc(dbr(Q.em)):'no app do banco, em antecipar ou quitar')+'</small></label><input class="money" inputmode="decimal" id="plq_'+f.id+'" placeholder="0,00" value="'+(q?c2in(q):'')+'" onchange="plQuita(\''+f.id+'\',this.value)"></div>';
+  if(q&&i==null)b+='<div class="plN">Esse valor não combina com as parcelas que faltam. Confira no app do banco.</div>';
+  if(i!=null){var aa=(Math.pow(1+i,12)-1)*100,u=ps[ps.length-1],hojeU=Math.round(u.v/Math.pow(1+i,diffD(hoje(),u.d)/30.4375)),n=0,s=0,g=0;for(var k=ps.length-1;k>=0;k--){var c=ps[k].v/Math.pow(1+i,diffD(hoje(),ps[k].d)/30.4375);if(s+c>100000)break;s+=c;n++;g+=ps[k].v}
+   var pct=function(x){return x.toLocaleString('pt-BR',{minimumFractionDigits:1,maximumFractionDigits:1})+'%'};
+   b+='<div class="plL"><span>Juros que você paga<small>'+pct(i*100)+' ao mês</small></span><b>'+pct(aa)+' ao ano</b></div><div class="plL"><span>Adiantar a última parcela hoje<small>em vez de '+c2s(u.v)+' em '+esc(_mesDe(u.ym))+'</small></span><b>'+c2s(hojeU)+'</b></div>'+
+    '<div class="plL"><span>Quitar tudo hoje economiza</span><b class="pos">'+c2s(tot-q)+'</b></div>'+
+    '<div class="plN" style="padding-bottom:4px">Dinheiro usado aqui rende '+pct(aa)+' ao ano, sem imposto e sem risco. Um CDB de 100% do CDI rende '+pct(CDI_AA)+' antes do imposto. '+(aa>CDI_AA*.85?'<b style="color:var(--tx)">Adiantar as últimas parcelas ganha do CDB.</b>':'<b style="color:var(--tx)">Aqui o CDB fica perto ou na frente.</b>')+'</div>'}
+  h+=secN(esc(f.nome),b)});
+ fs.forEach(function(f){delete f._ps});
+ return h+'<div class="plN" style="padding:12px 4px">Vale para dinheiro que sobrar, depois de ter um mês de contas guardado. CDI de '+esc(CDI_EM)+', do Banco Central.</div>'}
+function plQuita(id,v){var f=porId(S.fixas,id),n=parseBRL(v);if(!f)return;editar(f,{quita:n>0?{v:n,em:hoje(),i:plTaxa(plParcs(f),n)}:null});save();render()}
+/* ===== SEU MÊS (Hudson 23/12/2026): "algo que mostre resultado já… que me influencie a gastar menos" =====
+   Compara o mês com o mês anterior até o MESMO dia, só com o que está lançado. Nada de meta inventada:
+   a régua é o que ele mesmo gastou. Onde subiu também aparece. Só lê. */
+var EVM='';
+function evEh(l){return l.tipo==='gasto'&&l.de!=='pai'&&!((+l.parc||1)>1)&&!l.carro&&!_plFora[l.cat]&&!!l.valor}
+function evDias(ym){return +addD(addM(ym,1)+'-01',-1).slice(8,10)}
+/* até o dia 5 o mês novo ainda não diz nada: mostra o que acabou de fechar */
+function evMes(){var t=hoje(),y=ymOf(t);return +t.slice(8,10)<=5?addM(y,-1):y}
+function evDados(ym){return _mz('ev'+ym,function(){var t=hoje(),pr=addM(ym,-1),ab=ym===ymOf(t),dA=evDias(ym),dP=evDias(pr),D=ab?+t.slice(8,10):31,r={ym:ym,pr:pr,ab:ab,D:D,dA:dA,dP:dP,a:0,p:0,pt:0,cat:{},la:[],lp:[],n:0},A={},P={};
+ viv(S.lanc).forEach(function(l){if(!evEh(l))return;var y=ymOf(l.data),d=+l.data.slice(8,10),k=l.cat||'Outros';
+  if(y===ym&&d<=D){r.a+=l.valor;r.n++;A[d]=(A[d]||0)+l.valor;(r.cat[k]=r.cat[k]||{a:0,p:0}).a+=l.valor}
+  else if(y===pr){r.pt+=l.valor;P[d]=(P[d]||0)+l.valor;if(d<=D){r.p+=l.valor;(r.cat[k]=r.cat[k]||{a:0,p:0}).p+=l.valor}}});
+ var c=0,i;for(i=1;i<=dP;i++){c+=P[i]||0;r.lp.push(c)}c=0;for(i=1;i<=Math.min(D,dA);i++){c+=A[i]||0;r.la.push(c)}
+ r.dif=r.p-r.a;r.rec=0;r.recD=0;var mg=0;r.la.forEach(function(v,i){var g=v-r.lp[Math.min(i,r.lp.length-1)];if(g>mg){mg=g;r.recD=i+1}});if(r.dif<0&&mg+r.dif>=Math.max(5000,mg*.25)){r.rec=mg+r.dif;r.recV=mg}var fal=ab?dA-D+1:0;r.pdia=fal>0?Math.floor((r.pt-r.a)/fal):0;r.fal=fal;return r})}
+/* com menos de 3 gastos lançados não dá para elogiar nem cobrar */
+function evOkMes(ym){var e;return addM(ym,-1)>=S.inicio&&(e=evDados(ym)).pt>0&&e.n>=3}
+/* dívida nova: o que você parcelou (valor cheio) e o que passou na maquininha */
+function evNovo(ym){var r={parc:0,mq:0,men:0};viv(S.lanc).forEach(function(l){if(l.tipo!=='gasto'||l.de==='pai'||ymOf(l.data)!==ym||!(l.valor>0))return;if(l.cat==='Maquininha (dívida)'){r.mq+=l.valor;return}if((+l.parc||1)>1){r.parc+=l.valor;r.men+=parcV(l.valor,+l.parc,0)}});return r}
+/* parcelas que têm a última na fatura do mês */
+function evFim(ym){var o=[];viv(S.cartoes).forEach(function(c){itensFatura(c.id,ym).forEach(function(it){if(it.kind==='lanc'&&it.n>1&&it.i===it.n&&!it.pai)o.push({nome:evNome(it),v:it.v,n:it.n,c:c.nome,id:it.l.id})})});return o.sort(function(a,b){return b.v-a.v})}
+function evNome(it){var c=(it.l&&it.l.cat)||'';if(c==='Maquininha (dívida)')return 'Maquininha';var n=String(it.nome||'').trim();return !n||/^null$/i.test(n)?(c||'Compra sem nome'):(n=n.replace(/^mercado ?livre\*.*/i,'Mercado Livre'),n===n.toUpperCase()?n.toLowerCase().replace(/(^|\s)\S/g,function(c){return c.toUpperCase()}):n)}
+function evAss(ym){return soma(catItens('Assinaturas',ym),function(x){return x.v})}
+/* primeiro mês em que nenhuma conta fica sem dinheiro e ainda sobra um mês de contas guardado */
+function evInv(vida){return _mz('evInv'+vida,function(){var s=plSim(plOpt({vida:vida,man:plManT().comum}));if(!s)return null;var ms=s.meses.filter(function(m){return m.ym>=plIni()}),k=-1,cu=soma(itensMes(addM(ymOf(hoje()),3)).filter(function(x){return x.kind==='fixa'}),function(x){return x.valor})+vida;for(var i=ms.length-1;i>=0;i--){if(ms[i].min>=cu)k=i;else break}return k<0?null:ms[k].ym})}
+function _mz0(c){return c2s(c).replace(/,\d\d$/,'')}
+function evPath(l,w,h,mx,n){return 'M0 '+h+l.map(function(v,i){return 'L'+((i+1)/n*w).toFixed(1)+' '+(h-Math.max(0,v)/mx*h).toFixed(1)}).join('')}
+function evFrase(e){return '<strong'+(e.dif>=0?' class="evOk"':'')+'>'+_mz0(Math.abs(e.dif))+(e.dif>=0?' abaixo de ':' acima de ')+esc(mesSo0(e.pr))+'</strong>'}
+
+/* ---------- cartão no Hoje ---------- */
+function evCard(){try{if(vazio())return '';var ym=evMes();if(!evOkMes(ym))return '';return _mz('evCard',function(){var e=evDados(ym),mx=Math.max(1,e.pt,e.a),n=Math.max(e.dA,e.dP),pil=[],N=evNovo(ym),mq=[1,2,3].map(function(i){return evNovo(addM(ym,-i)).mq}),f=evFim(ym);
+ if(!N.mq&&mq.some(function(v){return v>0}))pil.push('sem maquininha');
+ if(f.length)pil.push('−'+_mz0(soma(f,function(x){return x.v}))+'/mês de parcela');
+ return '<button type="button" class="evC" onclick="EVM=\'\';go(\'mes\')"><div class="r"><div class="g"><small>'+(e.ab?'Dia a dia em '+esc(mesSo0(ym))+', até hoje':esc(capi(mesSo0(ym)))+' fechou')+'</small>'+evFrase(e)+'<small'+(e.rec?' class="evOk"':'')+'>'+(e.rec?'está caindo: no dia '+e.recD+' eram '+_mz0(e.recV):e.ab?'comparando até o dia '+e.D:'no dia a dia, mês inteiro')+'</small></div>'+
+  '<svg viewBox="0 0 92 46" preserveAspectRatio="none" aria-hidden="true"><path d="'+evPath(e.lp,92,46,mx,n)+'" fill="none" stroke="rgba(242,243,244,.32)" stroke-width="2" vector-effect="non-scaling-stroke"/><path d="'+evPath(e.la,92,46,mx,n)+'" fill="none" stroke="#F2F3F4" stroke-width="2.5" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg></div>'+
+  (pil.length?'<div class="evP">'+pil.map(function(x){return '<span>'+ico('ok')+x+'</span>'}).join('')+'</div>':'')+'</button>'})}catch(x){return ''}}
+
+/* ---------- a página ---------- */
+function vMes(){var ym=EVM||evMes(),h='<button type="button" class="plVt" onclick="go(\'hoje\')">‹ Hoje</button>';if(!evOkMes(ym))return h+'<div class="card"><div class="empty">Ainda não tem gasto lançado suficiente para comparar.</div></div>';
+ var e=evDados(ym),ant=evOkMes(addM(ym,-1)),dep=ym<ymOf(hoje());
+ if(ant||dep)h+='<div class="mnav"><button onclick="EVM=\''+addM(ym,-1)+'\';render()" aria-label="Mês anterior"'+(ant?'':' disabled style="opacity:.3"')+'>‹</button><b>'+esc(capi(mesNome(ym)))+'</b><button onclick="EVM=\''+addM(ym,1)+'\';render()" aria-label="Próximo mês"'+(dep?'':' disabled style="opacity:.3"')+'>›</button></div>';
+ return h+evTopo(e)+evDivida(e)+evCats(e)+evParc(e)+evInvest()+evLinks()}
+function evTopo(e){var mx=Math.max(1,e.pt,e.a),n=Math.max(e.dA,e.dP),W=340,H=128,y=function(v){return (H-Math.max(0,v)/mx*H).toFixed(1)};
+ return '<div class="lv evH"><div class="lvL"><span>Dia a dia em '+esc(mesSo0(e.ym))+(e.ab?', até hoje':'')+'</span></div><div class="lvV">'+splitC(c2s(e.a))+'</div><div class="lvS">'+(e.dif>=0?'<b class="evOk">'+c2s(e.dif)+' a menos</b>':'<b>'+c2s(-e.dif)+' a mais</b>')+' que '+esc(mesSo0(e.pr))+(e.ab?' até o dia '+e.D:' inteiro')+(e.rec?'. <b class="evOk">Está caindo</b>: no dia '+e.recD+' eram '+c2s(e.recV)+' a mais.':'')+'</div>'+
+  '<div class="evG" id="evG"><svg viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="none" role="img" aria-label="Gasto somado dia a dia: '+esc(mesSo0(e.ym))+' '+c2s(e.a)+', '+esc(mesSo0(e.pr))+' '+c2s(e.pt)+'"><path class="a" d="'+evPath(e.lp,W,H,mx,n)+'"/><path class="b" d="'+evPath(e.la,W,H,mx,n)+'"/><path id="evX" d="" stroke="rgba(255,255,255,.35)" stroke-width="1"/></svg><div class="x"><span>1</span><span>10</span><span>20</span><span>'+n+'</span></div><div class="evT" id="evT"></div></div>'+
+  '<div class="evL"><span>'+esc(mesSo0(e.ym))+'</span><span class="a">'+esc(mesSo0(e.pr))+'</span></div>'+
+  (e.ab?'<div class="evDia">'+(e.pdia>0?'Gastando até <b>'+_mz0(e.pdia)+' por dia</b>, dezembro fecha abaixo de novembro.'.replace('dezembro',esc(mesSo0(e.ym))).replace('novembro',esc(mesSo0(e.pr))):'Já passou de '+esc(mesSo0(e.pr))+' inteiro, que deu <b>'+c2s(e.pt)+'</b>. Cada dia sem gastar ajuda no mês que vem.')+'</div>':'')+'</div>'}
+function evDivida(e){var ms=[addM(e.ym,-2),e.pr,e.ym],l=ms.map(evNovo),M3=function(m){return MESES[+m.slice(5,7)-1].slice(0,3)},cx=function(t,k,zero){var mx=Math.max(1,Math.max.apply(null,l.map(function(x){return x[k]}))),v=l[2][k];return '<div class="evB"><small>'+t+'</small><strong'+(v?'':' class="evOk"')+'>'+(v?_mz0(v):zero)+'</strong><div class="evBr">'+l.map(function(x,i){return '<div class="'+(i===2?'on':'')+'"><em>'+(x[k]?(x[k]/100000).toLocaleString('pt-BR',{maximumFractionDigits:1})+' mil':'0')+'</em><i style="height:'+Math.max(3,Math.round(x[k]/mx*36))+'px"></i>'+M3(ms[i])+'</div>'}).join('')+'</div></div>'};
+ return '<div class="ev2">'+cx('Parcelado novo','parc','Nada')+cx('Maquininha','mq','Nenhuma')+'</div>'}
+function evCats(e){var l=Object.keys(e.cat).map(function(k){var c=e.cat[k],a=Math.max(0,c.a),p=Math.max(0,c.p);return {k:k,a:a,p:p,d:p-a}}).filter(function(x){return Math.abs(x.d)>=1500}),as=[evAss(e.ym),evAss(e.pr)];
+ if(as[1]>0&&Math.abs(as[1]-as[0])>=500)l.push({k:'Assinaturas',a:as[0],p:as[1],d:as[1]-as[0],f:1});
+ var me=l.filter(function(x){return x.d>0}).sort(function(a,b){return b.d-a.d}),ma=l.filter(function(x){return x.d<0}).sort(function(a,b){return a.d-b.d}),
+ lin=function(x){return '<button type="button" class="evR" onclick="evAbre(\''+esc(x.k).replace(/'/g,"\\'")+'\',\''+e.ym+'\','+(x.f?1:0)+')"><span class="bub">'+icCat(x.k)+'</span><span class="g">'+esc(x.k)+'<small>'+(x.a?(x.f?'na fatura: ':'')+c2s(x.a):'nada este mês')+'</small></span><span class="v'+(x.d>0?' evOk':'')+'">'+c2s(Math.abs(x.d))+(x.d>0?' a menos':' a mais')+'<small>'+(x.p?'era '+c2s(x.p):'não teve em '+esc(mesSo0(e.pr)))+'</small></span></button>'};
+ return (me.length?secN('Você gastou menos',me.map(lin).join('')):'')+(ma.length?secN('Subiu',ma.map(lin).join('')):'')}
+/* assinatura é pela fatura; o resto, pela data da compra (o mesmo número da linha) */
+function evAbre(k,ym,fat){M=ym;if(fat)abrirCat(k,ym);else abrirCatG(k)}
+function evParc(e){var h='',pr=[e.ym,addM(e.ym,1),addM(e.ym,2)].map(function(m){var f=evFim(m);return {m:m,f:f,v:soma(f,function(x){return x.v})}}).filter(function(x){return x.f.length}),nv=evNovo(e.ym);if(!pr.length)return '';
+ pr.forEach(function(x,i){h+='<div class="evR" style="cursor:default"><span class="g">'+esc(capi(mesSo0(x.m)))+': '+(x.f.length>1?x.f.length+' parcelas acabam':'1 parcela acaba')+'<small>'+(x.f.length>1?'a maior: ':'')+esc(x.f[0].nome)+' em '+x.f[0].n+'x, '+c2s(x.f[0].v)+'</small></span><span class="v evOk">−'+c2s(x.v)+'<small>por mês</small></span></div>'});
+ if(nv.men>0)h+='<div class="plN" style="padding-bottom:8px">O que você parcelou em '+esc(mesSo0(e.ym))+' colocou '+c2s(nv.men)+' por mês de volta.</div>';
+ return secN('Parcelas acabando',h,'<a class="lk" onclick="CT=\'parc\';go(\'cartoes\')">todas ›</a>')}
+function evInvest(){if(!plPronto())return '';var v=plVida().mes,a=evInv(v),b=v>50000?evInv(v-50000):null;if(!a&&!b)return '';
+ return secN('Quando começar a investir','<button type="button" class="evR" onclick="PL.seg=\'ano\';go(\'plano\')"><span class="g"><span style="font-size:20px;font-weight:600;letter-spacing:-.4px">'+(a?esc(capi(_mesDe(a))):'Ainda sem data')+'</span><small>no seu ritmo, com um mês de contas guardado</small></span><span class="v">›</span></button>'+(b&&b!==a?'<div class="evR" style="cursor:default"><span class="g">Gastando R$ 500 a menos por mês</span><span class="v evOk">'+esc(_mesDe(b))+'</span></div>':''))}
+function evLinks(){var no='<div class="plN" style="padding:12px 4px">Compara só o que está lançado no app, sem carro, dívida e conta fixa.</div>';if(!plPronto())return no;return no+secN('Para olhar com calma',[['ano','O ano mês a mês','quanto sobra ou falta em cada mês'],['carros','Seus carros','quanto cada um deixa por mês'],['fin','Quitar financiamento','se vale a pena adiantar parcela']].map(function(o){return '<button type="button" class="evR" onclick="PL.seg=\''+o[0]+'\';go(\'plano\')"><span class="g">'+o[1]+'<small>'+o[2]+'</small></span><span class="v">›</span></button>'}).join(''))}
+/* passar o dedo no gráfico mostra o dia nos dois meses */
+function evLiga(){var g=document.getElementById('evG');if(!g||g._l)return;g._l=1;var e=evDados(EVM||evMes()),n=Math.max(e.dA,e.dP),T=document.getElementById('evT'),X=document.getElementById('evX'),tm=null,
+ mostra=function(ev){var b=g.getBoundingClientRect(),d=Math.min(n,Math.max(1,Math.round((ev.clientX-b.left)/b.width*n))),x=d/n*340,a=e.la[d-1],p=e.lp[Math.min(d,e.dP)-1];X.setAttribute('d','M'+x+' 0V128');T.innerHTML='dia '+d+(a!=null?'<br>'+esc(mesSo0(e.ym))+' <b>'+plNb(c2s(a))+'</b>':'')+'<br>'+esc(mesSo0(e.pr))+' <b>'+plNb(c2s(p))+'</b>';T.classList.add('on');var w=T.offsetWidth,l=d/n*b.width-w/2;T.style.left=Math.max(0,Math.min(b.width-w,l))+'px';clearTimeout(tm);tm=setTimeout(function(){T.classList.remove('on');X.setAttribute('d','')},2600)};
+ g.addEventListener('pointerdown',mostra);g.addEventListener('pointermove',mostra)}
+/* ao lançar um gasto: como fica a categoria no mês, do lado do mês passado */
+(function(){var e0=lcEfeitoJa;lcEfeitoJa=function(){e0.apply(this,arguments);try{var el=document.getElementById('lcEf'),n=NU;if(!el||!n||n.edit||n.tipo!=='out'||n.de==='pai'||!(LC.cent>0))return;var ym=ymOf(n.data||hoje());if(!evOkMes(ym)||ym!==ymOf(hoje()))return;var h='',ma=esc(capi(mesSo0(addM(ym,-1))));
+  if((+n.parc||1)>1&&ehCartao(n.meio))h='Parcelado novo no mês vai a <b>'+c2s(evNovo(ym).parc+LC.cent)+'</b>. '+ma+' inteiro: '+c2s(evNovo(addM(ym,-1)).parc)+'.';
+  else if(n.cat&&n.cat!=='A classificar'&&!n.carro&&!_plFora[n.cat]){var c=evDados(ym).cat[n.cat]||{a:0},pt=soma(viv(S.lanc).filter(function(l){return evEh(l)&&ymOf(l.data)===addM(ym,-1)&&l.cat===n.cat}),function(l){return l.valor});if(pt>0)h=esc(n.cat)+' vai a <b>'+c2s(c.a+LC.cent)+'</b> no mês. '+ma+' inteiro: '+c2s(pt)+'.'}
+  if(h)el.insertAdjacentHTML('beforeend','<span class="lcDica">'+plNb(h)+'</span>')}catch(x){}}})();
+['evTopo','evCats','evParc','evInvest','evDivida','evCard'].forEach(function(k){var f=window[k];window[k]=function(){return plNb(f.apply(this,arguments))}});
+try{render()}catch(e){}
+</script>
+
 
 </body>
 </html>
