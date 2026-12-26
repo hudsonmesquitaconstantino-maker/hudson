@@ -321,7 +321,7 @@ if(document.readyState==='complete')pronto();else window.addEventListener('load'
    Os dados ficam SÓ neste aparelho (localStorage + IndexedDB). O código não
    contém nenhum dado pessoal: tudo entra pelo app ou pelo arquivo de backup.
    ===================================================================== */
-var VER_NOVA=0,APP_VER=110, APP_DATE='26/12/2026', KEY='finH_estado_v1', KEY_ATUAL='finH_estado_v1', PREVIA=0;
+var VER_NOVA=0,APP_VER=111, APP_DATE='26/12/2026', KEY='finH_estado_v1', KEY_ATUAL='finH_estado_v1', PREVIA=0;
 /* a abertura mostra sempre a versão de verdade */
 try{document.getElementById('hVer').textContent='v'+APP_VER}catch(e){}
 /* v91: na prévia, sempre uma cópia fresca dos dados do app (só leitura do app de verdade) */
@@ -580,6 +580,8 @@ function chaveItem(x){return [x.kind,x.id,x.ym||'',x.sem||'',x.dataOrig||x.data]
 function projecaoAte(ate){
  var t=hoje(),ev=[],netP={};if(ate<t)ate=t;
  var ms=[];for(var m=S.inicio<addM(ymOf(t),-2)?addM(ymOf(t),-2):S.inicio;m<=ymOf(ate);m=addM(m,1))ms.push(m);
+ var vm={};for(var mv=S.inicio;mv<ms[0];mv=addM(mv,1))vm[mv]=1;viv(S.avulsas).forEach(function(a){var y=ymOf(a.data);if(a.receber&&y<ms[0])vm[y]=1});
+ Object.keys(vm).forEach(function(y){itensMes(y).forEach(function(x){if((x.kind==='avulsa'||(y>=S.inicio&&(x.kind==='carro'||x.kind==='renda')))&&x.sinal>0&&x.resta>0&&x.status!=='pago'&&x.status!=='parado')ev.push(Object.assign({},x,{data:t,atrasado:true,dataOrig:x.data,cert:'incerta'}))})});
  ms.forEach(function(ym){itensMes(ym).forEach(function(x){
   if(x.kind==='lanc'||x.status==='pago'||x.status==='parado'||x.resta<=0)return;
   if(x.data>ate)return;
@@ -589,7 +591,9 @@ function projecaoAte(ate){
    /* só desconta a parte do pai que ele devolve até o vencimento desta fatura (a que ele devolve depois, você ainda precisa ter no dia).
       Hudson 22/12: e só o que ele AINDA deve — se ele já pagou (no todo ou em parte), esse dinheiro já está no saldo e não pode sair da fatura de novo */
    if(pa>0){var sr=Math.max(0,Math.round(x.resta-pa));x=Object.assign({},x,{resta:sr,restaBanco:x.resta})}}
-  if(x.data<t){if(x.sinal<0&&ym>=S.inicio)ev.push(Object.assign({},x,{data:t,atrasado:true,dataOrig:x.data}));return}
+  /* v111 (Hudson 26/12: "tinha uma cobrança de R$ 100 que ele não acertou, passou o dia e ela sumiu"): o que está atrasado para RECEBER também passa para hoje e fica até receber.
+     Conta no saldo como contava antes de vencer; com mais de 30 dias de atraso continua na tela, mas como incerto (não entra na conta). */
+  if(x.data<t){if(x.sinal<0?ym>=S.inicio:true)ev.push(Object.assign({},x,{data:t,atrasado:true,dataOrig:x.data},x.sinal>0&&diffD(x.data,t)>30?{cert:'incerta'}:{}));return}
   ev.push(x)})});
  /* o que o pai ainda deve de faturas que você JÁ pagou inteiras (não está descontado em nenhuma fatura acima) entra no dia da conta dele */
  ms.forEach(function(ym){var cp=contaPai(ym);if(!(cp.resta>0)||cp.vence>ate)return;var ex=Math.round(cp.resta-(netP[ym]||0));
@@ -3213,7 +3217,7 @@ button.okb{background:#F2F3F4;color:#0B0C0E}
    (projeção, faturas, carros, parte do pai) e cada botão chama as mesmas funções de antes.
    ===================================================================== */
 var DIA=null,LVX=false,LVP=null,LVA=null,GXO={},CSEL=null,CARX={},_v100tab=null;
-var ICO={ok:'<path d="M5 12.5l4.5 4.5L19 7.5"/>',dots:'<circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/>',car:'<path d="M5 16.5V12l2-5h10l2 5v4.5"/><path d="M3.5 12h17v4.5h-17z"/><circle cx="7.5" cy="18" r="1.5"/><circle cx="16.5" cy="18" r="1.5"/>',
+var ICO={alert:'<circle cx="12" cy="12" r="9"/><path d="M12 7.5v5.5M12 16.5h.01"/>',ok:'<path d="M5 12.5l4.5 4.5L19 7.5"/>',dots:'<circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/>',car:'<path d="M5 16.5V12l2-5h10l2 5v4.5"/><path d="M3.5 12h17v4.5h-17z"/><circle cx="7.5" cy="18" r="1.5"/><circle cx="16.5" cy="18" r="1.5"/>',
  card:'<rect x="3" y="5.5" width="18" height="13" rx="3"/><path d="M3 10h18M7 15h3"/>',tag:'<path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8.5" r="1.3"/>',in:'<path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M5 19.5h14"/>',food:'<path d="M7 3v8M5 3v5a2 2 0 0 0 4 0V3M7 11v10"/><path d="M17 21V3c-2 1-3.5 3.5-3.5 7H17"/>',spark:'<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/>',cal:'<rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',rep:'<path d="M17 3l3.5 3.5L17 10"/><path d="M4 11.5V10a3.5 3.5 0 0 1 3.5-3.5h13"/><path d="M7 21l-3.5-3.5L7 14"/><path d="M20 12.5V14a3.5 3.5 0 0 1-3.5 3.5h-13"/>'};
 function ico(n){return '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true">'+(ICO[n]||'')+'</svg>'}
 function v100red(){return !!(window.__reduz&&window.__reduz())}
@@ -3244,7 +3248,9 @@ function lvHero(p){
   '<div class="lvNota">Livre de verdade é o saldo do dia mais apertado até '+esc(dbr(p.ate))+': gastando até esse valor, nenhuma conta fica sem dinheiro. O que é incerto não entra na conta.</div></div></div></div>';
  return h}
 function lvAbre(el){LVX=!LVX;el.classList.toggle('open',LVX);el.setAttribute('aria-expanded',String(LVX))}
+function lvCobrar(){lvDia(hoje());setTimeout(function(){var e=document.getElementById('lvPw');if(e)try{e.scrollIntoView({behavior:v100red()?'auto':'smooth',block:'center'})}catch(x){}},80)}
 function lvDicas(p){var t=hoje(),b=[];
+ var at=((p.dias[t]||{}).itens||[]).filter(function(x){return x.sinal>0&&x.atrasado&&x.kind!=='reemb'});if(at.length)b.push(['alert','Cobrar <b>'+c2s(soma(at,function(x){return x.resta}))+'</b>'+(at.length>1?' de '+at.length+' atrasados':' atrasado'),"lvCobrar()"]);
  if(p.prox){var ent=soma(((p.dias[p.prox]||{}).itens||[]).filter(function(x){return x.sinal>0&&x.cert==='provavel'}),function(x){return x.resta});
   if(ent>0)b.push(['in',(p.prox===addD(t,1)?'Amanhã':capi(DS[pd(p.prox).getDay()]))+' entra <b>'+c2s(ent)+'</b>',"lvDia('"+p.prox+"')"])}
  var o=p.outs.filter(function(o){return !o.x.atrasado})[0];if(o)b.push(['card',esc(tituloQ(o.x))+' · '+esc(dcurto(o.data))+' <b>'+c2s(o.x.resta)+'</b>',"lvDia('"+o.data+"')"]);
