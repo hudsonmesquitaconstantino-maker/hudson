@@ -321,7 +321,7 @@ if(document.readyState==='complete')pronto();else window.addEventListener('load'
    Os dados ficam SÓ neste aparelho (localStorage + IndexedDB). O código não
    contém nenhum dado pessoal: tudo entra pelo app ou pelo arquivo de backup.
    ===================================================================== */
-var VER_NOVA=0,APP_VER=111, APP_DATE='26/12/2026', KEY='finH_estado_v1', KEY_ATUAL='finH_estado_v1', PREVIA=0;
+var VER_NOVA=0,APP_VER=112, APP_DATE='26/12/2026', KEY='finH_estado_v1', KEY_ATUAL='finH_estado_v1', PREVIA=0;
 /* a abertura mostra sempre a versão de verdade */
 try{document.getElementById('hVer').textContent='v'+APP_VER}catch(e){}
 /* v91: na prévia, sempre uma cópia fresca dos dados do app (só leitura do app de verdade) */
@@ -4225,12 +4225,16 @@ function evPath(l,w,h,mx,n){return 'M0 '+h+l.map(function(v,i){return 'L'+((i+1)
 function evFrase(e){return '<strong'+(e.dif>=0?' class="evOk"':'')+'>'+_mz0(Math.abs(e.dif))+(e.dif>=0?' abaixo de ':' acima de ')+esc(mesSo0(e.pr))+'</strong>'}
 
 /* ---------- cartão no Hoje ---------- */
-function evCard(){try{if(vazio())return '';var ym=evMes();if(!evOkMes(ym))return '';return _mz('evCard',function(){var e=evDados(ym),mx=Math.max(1,e.pt,e.a),n=Math.max(e.dA,e.dP),pil=[],N=evNovo(ym),mq=[1,2,3].map(function(i){return evNovo(addM(ym,-i)).mq}),f=evFim(ym);
- if(!N.mq&&mq.some(function(v){return v>0}))pil.push('sem maquininha');
- if(f.length)pil.push('−'+_mz0(soma(f,function(x){return x.v}))+'/mês de parcela');
- return '<button type="button" class="evC" onclick="EVM=\'\';go(\'mes\')"><div class="r"><div class="g"><small>'+(e.ab?'Dia a dia em '+esc(mesSo0(ym))+', até hoje':esc(capi(mesSo0(ym)))+' fechou')+'</small>'+evFrase(e)+'<small'+(e.rec?' class="evOk"':'')+'>'+(e.rec?'está caindo: no dia '+e.recD+' eram '+_mz0(e.recV):e.ab?'comparando até o dia '+e.D:'no dia a dia, mês inteiro')+'</small></div>'+
-  '<svg viewBox="0 0 92 46" preserveAspectRatio="none" aria-hidden="true"><path d="'+evPath(e.lp,92,46,mx,n)+'" fill="none" stroke="rgba(242,243,244,.32)" stroke-width="2" vector-effect="non-scaling-stroke"/><path d="'+evPath(e.la,92,46,mx,n)+'" fill="none" stroke="#F2F3F4" stroke-width="2.5" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg></div>'+
-  (pil.length?'<div class="evP">'+pil.map(function(x){return '<span>'+ico('ok')+x+'</span>'}).join('')+'</div>':'')+'</button>'})}catch(x){return ''}}
+/* v112 (Hudson 26/12: "tem que ter algo mais importante do que isso"): no lugar da comparação do dia a dia, o que ele pediu em 14/11:
+   quanto entrou, quanto saiu e quanto sobrou, dinheiro de verdade e só a parte dele. A comparação continua em "Seu mês". */
+function mzMes(){var ym=ymOf(hoje()),r=resumoReal(ym),fechou=false;if(!(r.ent+r.sai)){ym=addM(ym,-1);r=resumoReal(ym);fechou=true}
+ var cal=soma(viv(S.lanc).filter(function(l){if(ymOf(l.data)!==ym||(l.tipo!=='recavulsa'&&l.tipo!=='entrada'))return false;var a=l.tipo==='recavulsa'?porId(S.avulsas,l.ref):null;return /cal[cç][aã]o|cau[cç][aã]o/i.test((l.desc||'')+' '+((a&&a.desc)||''))}),function(l){return l.valor||0});
+ var an=addM(ym,-1),ra=an>=S.inicio?resumoReal(an):null;return {ym:ym,r:r,fechou:fechou,cal:cal,an:an,ra:ra&&ra.ent+ra.sai>0?ra:null}}
+function evCard(){try{if(vazio())return '';return _mz('evCard',function(){var m=mzMes(),r=m.r,pos=r.sob>=0,mx=Math.max(1,r.ent,r.sai),nt=[];if(!(r.ent+r.sai))return '';
+ function ln(n,v,c){return '<div class="mzL"><span>'+n+'</span><i><u class="'+c+'" style="width:'+Math.max(2,v/mx*100).toFixed(1)+'%"></u></i><b>'+c2s(v)+'</b></div>'}
+ if(m.cal>0)nt.push('<b>'+c2s(m.cal)+'</b> do que entrou é calção');
+ if(m.ra)nt.push(esc(capi(mesSo0(m.an)))+' fechou '+(m.ra.sob>=0?'sobrando':'faltando')+' <b>'+c2s(Math.abs(m.ra.sob))+'</b>');
+ return '<button type="button" class="evC mzC" onclick="EVM=\'\';go(\'mes\')"><small>'+(m.fechou?esc(capi(mesSo0(m.ym)))+' fechou':esc(capi(mesSo0(m.ym)))+' até hoje')+'</small><strong class="'+(pos?'evOk':'mzN')+'">'+(pos?'Sobrou ':'Faltou ')+c2s(Math.abs(r.sob))+'</strong>'+ln('Entrou',r.ent,'e')+ln('Saiu',r.sai,'')+(nt.length?'<div class="mzT">'+nt.join('<br>')+'</div>':'')+'</button>'})}catch(x){return ''}}
 
 /* ---------- a página ---------- */
 function vMes(){var ym=EVM||evMes(),h='<button type="button" class="plVt" onclick="go(\'hoje\')">‹ Hoje</button>';if(!evOkMes(ym))return h+'<div class="card"><div class="empty">Ainda não tem gasto lançado suficiente para comparar.</div></div>';
@@ -4279,6 +4283,12 @@ try{render()}catch(e){}
 .rn .t,.row .t,.lvFg .t{white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere;line-height:1.27}.rn .s,.row .s{line-height:1.4}
 .gxMm{display:block;border:0;background:none;color:var(--tx2);font:600 14px/1 inherit;font-family:inherit;min-height:44px;padding:0;text-align:left}
 .kv2{gap:12px}.kv2 b{text-align:right}.gday{gap:12px}.gday span{white-space:nowrap}
+</style>
+<style id="v112css">
+/* ===== v112 (Hudson 26/12/2026): Hoje mostra entrou, saiu e sobrou no mês ===== */
+.mzC strong{font-size:25px;letter-spacing:-.6px;margin:5px 0 12px}.mzC strong.evOk{color:var(--grn)}.mzC strong.mzN{color:#FF8A84}
+.mzL{display:flex;align-items:center;gap:12px;padding:5px 0;font-size:15px}.mzL span{flex:none;width:52px;color:var(--tx2)}.mzL i{flex:1;min-width:0;height:8px;border-radius:4px;background:rgba(255,255,255,.07);overflow:hidden}.mzL u{display:block;height:100%;border-radius:4px;background:rgba(242,243,244,.55)}.mzL u.e{background:var(--grn)}.mzL b{flex:none;min-width:98px;text-align:right;font-weight:600;font-variant-numeric:tabular-nums}
+.mzT{margin-top:11px;padding-top:11px;border-top:1px solid rgba(255,255,255,.08);font-size:14px;line-height:1.5;color:var(--tx2)}.mzT b{color:var(--tx);font-weight:600}
 </style>
 </body>
 </html>
