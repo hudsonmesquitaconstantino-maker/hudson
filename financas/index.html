@@ -321,7 +321,7 @@ if(document.readyState==='complete')pronto();else window.addEventListener('load'
    Os dados ficam SÓ neste aparelho (localStorage + IndexedDB). O código não
    contém nenhum dado pessoal: tudo entra pelo app ou pelo arquivo de backup.
    ===================================================================== */
-var VER_NOVA=0,APP_VER=109, APP_DATE='23/12/2026', KEY='finH_estado_v1', KEY_ATUAL='finH_estado_v1', PREVIA=0;
+var VER_NOVA=0,APP_VER=110, APP_DATE='26/12/2026', KEY='finH_estado_v1', KEY_ATUAL='finH_estado_v1', PREVIA=0;
 /* a abertura mostra sempre a versão de verdade */
 try{document.getElementById('hVer').textContent='v'+APP_VER}catch(e){}
 /* v91: na prévia, sempre uma cópia fresca dos dados do app (só leitura do app de verdade) */
@@ -349,10 +349,11 @@ var DS=['domingo','segunda','terça','quarta','quinta','sexta','sábado'];
 var MESES=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
 function dsem(s){return DS[pd(s).getDay()]}
 function dbr(s){return s?s.slice(8,10)+'/'+s.slice(5,7):'—'}
-function dlab(s){return s?dbr(s)+' ('+dsem(s)+')':'sem data'}
+function anoV(s){var t=hoje();return s&&s.slice(0,4)<t.slice(0,4)&&diffD(s,t)>120?'/'+s.slice(2,4):''}
+function dlab(s){return s?dbr(s)+anoV(s)+' ('+dsem(s)+')':'sem data'}
 function mesNome(ym){return MESES[+ym.slice(5,7)-1]+' '+ym.slice(0,4)}
 function diffD(a,b){return Math.round((pd(b)-pd(a))/864e5)}
-function c2s(c){if(c==null)return '—';var n=Math.abs(c)/100;return (c<0?'−':'')+'R$ '+n.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2})}
+function c2s(c){if(c==null)return '—';var n=Math.abs(c)/100;return (c<0?'−':'')+'R$\u00a0'+n.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2})}
 function c2in(c){return c==null?'':(c/100).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2})}
 function parseBRL(t){
  t=String(t==null?'':t).replace(/[R$\s]/g,'');if(!t)return null;var neg=/^[-−]/.test(t);t=t.replace(/^[-−]/,'');
@@ -664,7 +665,7 @@ function acaoItem(x){switch(x.kind){
 function linhaItem(x,proj,dep){
  var v=proj?x.resta:x.valor,cls=x.sinal<0?'':'pos',sg=x.sinal<0?'−':x.sinal>0?'+':'';if(ehFatIt(x)&&x.pai>0)v=proj?suaR(x):suaV(x);
  if(x.status==='parado'){v=x.contrato;cls='';sg=''}
- var sub=[];if(x.quem&&x.kind==='avulsa')sub.push(x.quem);if(x.atrasado)sub.push('venceu '+dlab(x.dataOrig));if(x.semData)sub.push('data a confirmar');
+ var sub=[];if(x.comData&&!x.atrasado&&!x.semData)sub.push(dcurto(x.status==='pago'&&diaPago(x)||x.data));if(x.quem&&x.kind==='avulsa')sub.push(x.quem);if(x.atrasado)sub.push('venceu '+dlab(x.dataOrig));if(x.semData)sub.push('data a confirmar');
  if(x.kind==='carro'&&x.status==='pago'&&x.contrato&&x.valor!==x.contrato)sub.push('contrato '+c2s(x.contrato));
  if((x.kind==='carro'||x.kind==='multa')&&x.nota&&x.status!=='pago')sub.push(x.nota);
  if(proj&&x.resta!==x.valor&&x.status!=='parado'&&!x._semDe&&!(x.kind==='fatura'&&x.pai>0))sub.push('de '+c2s(x.valor));
@@ -674,7 +675,7 @@ function linhaItem(x,proj,dep){
  if(dep&&x.sinal<0&&saldoTotal()!=null)aft='<small class="'+(dep.saldo<0?'neg':'')+'">'+(dep.saldo<0?'faltam '+c2s(-dep.saldo):'sobra '+c2s(dep.saldo))+'</small>';
  return '<div class="row tap'+muted+'" onclick="'+acaoItem(x)+'">'+ckHtml(x)+'<div class="g"><div class="t">'+esc(x.titulo)+'</div>'+(sub.length||pl?'<div class="s">'+pl+(sub.length?(pl?' ':'')+esc(sub.join(' · ')):'')+'</div>':'')+'</div><div class="v '+cls+'">'+sg+c2s(v).replace('−','')+aft+'</div></div>'}
 function quando(d){var n=diffD(hoje(),d);return n===0?'hoje':n===1?'amanhã':n<0?'há '+(-n)+' dias':'em '+n+' dias'}
-function dcurto(d){return d?DS[pd(d).getDay()].slice(0,3)+' '+dbr(d):'—'}
+function dcurto(d){return d?DS[pd(d).getDay()].slice(0,3)+'\u00a0'+dbr(d)+anoV(d):'—'}
 
 /* ---------- telas ---------- */
 function go(t){if(t!==TAB)M=mesPadrao();TAB=t;window.scrollTo(0,0);render()}
@@ -1094,7 +1095,7 @@ function vCartoes(){var h=mnav(),cs=viv(S.cartoes);
  if(fut.length)h+='<div class="hr"></div><div class="sub" style="margin-bottom:4px">Já comprometido nas próximas faturas (parcelas e contas no cartão lançadas):</div>'+fut.map(function(f){return '<div class="kv"><span>'+mesNome(f[0])+'</span><b>'+c2s(f[1])+'</b></div>'}).join('');
  return h+'</div><button class="btn sec" onclick="abrirCartao()">+ Cadastrar cartão</button>'}
 function semanasHtml(kind,id,ws){return '<div class="weeks">'+ws.map(function(x){var k=x.multaInfo,mr=k?k.restaMulta:0,cl=x.status==='pago'?(mr>0?'inc':'ok'):x.status==='atrasado'?'bad':(x.status==='parado'||x.status==='adiantado')?'off':x.status==='adiado'?'inc':x.parcial?'inc':x.cert==='incerta'?'inc':'';
-  var cur=function(v){return c2s(v).replace('R$ ','')};
+  var cur=function(v){return c2s(v).replace(/R\$\s/,'')};
   var tx=x.status==='pago'?(mr>0?'multa '+cur(mr):cur(x.pagoParc||x.valor)):x.status==='parado'?(x.apagada?'apagada':x.semContrato?'sem contrato':'parado'):x.status==='adiantado'?'adiantado':x.status==='adiado'?'adiado →':(x.parcial?'falta '+cur(x.resta+mr):x.status==='atrasado'?cur(x.resta+mr):cur(x.valor));
   return '<div class="wk '+cl+'" onclick="event.stopPropagation();abrirSemana(\''+kind+'\',\''+id+'\',\''+x.sem+'\')"><b>'+dcurto(x.sem)+'</b>'+tx+'</div>'}).join('')+'</div>'}
 /* Hudson 11/11: manutenção paga por Pix/cartão e lançada no carro TAMBÉM vai para o Gestão — contar as duas seria despesa dobrada.
@@ -1503,7 +1504,7 @@ function cardContaPai(P){var cp=contaPai(P);if(!(cp.total>0))return '';var ks=Ob
   '<div class="sub">'+ks.map(function(id){var c=cartao(id);return esc(c?c.nome:'?')+' '+c2s(cp.porC[id])}).join(' · ')+' · '+(cp.resta<=0?'<b class="pos">recebido ✓</b>':cp.rec>0?'recebido '+c2s(cp.rec)+', falta <b>'+c2s(cp.resta)+'</b>':'a receber')+'</div></div>'}
 function abrirContaPai(P){var cp=contaPai(P),ref=cp.ref,t=hoje();
  var h='<h3>Conta do seu pai · '+esc(mesNome(P))+'</h3><div class="sub">Vence '+esc(dlab(cp.vence))+(ref?' · segue o '+esc(ref.nome)+(ref.fecha?' (fecha dia '+ref.fecha+')':''):'')+'</div>';
- if(cp.resta>0&&contaPadrao())h+='<button class="btn" style="font-size:17px;padding:16px;margin-top:10px" onclick="receberPai(\''+P+'\')">✓ Recebi '+c2s(cp.resta)+' hoje</button><div class="sub" style="text-align:center;margin:-2px 0 6px">entra em '+esc(conta(contaPadrao()).nome)+'</div>'+
+ if(cp.resta>0&&contaPadrao())h+='<button class="btn" style="font-size:17px;padding:16px;margin-top:10px" onclick="receberPai(\''+P+'\')">✓ Recebi '+c2s(cp.resta)+' hoje</button><div class="sub" style="text-align:center;margin:8px 0 6px">entra em '+esc(conta(contaPadrao()).nome)+'</div>'+
   maisOpcoes(fMoney('cpVal','Quanto ele devolveu',cp.resta,'Pode ser só uma parte.')+fSel('cpConta','Caiu em',optContas(),contaPadrao())+fData('cpData','Data',t)+'<button class="btn" onclick="receberPai(\''+P+'\',1)">Registrar</button>','Outro valor, outra data ou outra conta');
  h+='<div class="card"><div class="kv"><span>Total da conta</span><b>'+c2s(cp.total)+'</b></div>'+Object.keys(cp.porC).map(function(id){var c=cartao(id);return '<div class="kv sub"><span>no '+esc(c?c.nome:'?')+'</span><span>'+c2s(cp.porC[id])+'</span></div>'}).join('')+
   '<div class="kv"><span>Recebido</span><b class="pos">'+c2s(cp.rec)+'</b></div><div class="kv"><span>Falta receber</span><b class="'+(cp.resta?'neg':'')+'">'+c2s(cp.resta)+'</b></div></div>';
@@ -1527,7 +1528,7 @@ function pagarVelhas(){var vs=velhasHoje(),ids=[];if(!vs.length)return;if(!confi
 function nomeContaL(l){return l.fora?'já estava pago (fora do saldo)':((conta(l.meio)||{}).nome||'')}
 function _mesAnt(d){return !!d&&ymOf(d)<ymOf(hoje())}
 function blocoPagar(kind,id,ym,resta,venc,rotulo){if(!(resta>0))return '';var c=contaPadrao();if(!c)return '<p class="help">Cadastre uma conta em Mais para marcar como pago.</p>';
- var h='<button class="btn" style="font-size:17px;padding:16px;margin-top:10px" onclick="pagarRapido(\''+kind+'\',\''+id+'\',\''+(ym||'')+'\')">✓ '+(rotulo||'Paguei')+' '+c2s(resta)+' hoje</button><div class="sub" style="text-align:center;margin:-2px 0 6px">'+(kind==='avulsaRec'?'entra em ':'sai de ')+esc(conta(c).nome)+(viv(S.contas).length>1?(kind==='fatura'?' · outra conta? use o botão abaixo':' · outra conta? use "Outro valor" abaixo'):'')+'</div>';
+ var h='<button class="btn" style="font-size:17px;padding:16px;margin-top:10px" onclick="pagarRapido(\''+kind+'\',\''+id+'\',\''+(ym||'')+'\')">✓ '+(rotulo||'Paguei')+' '+c2s(resta)+' hoje</button><div class="sub" style="text-align:center;margin:8px 0 6px">'+(kind==='avulsaRec'?'entra em ':'sai de ')+esc(conta(c).nome)+(viv(S.contas).length>1?(kind==='fatura'?' · outra conta? use o botão abaixo':' · outra conta? use "Outro valor" abaixo'):'')+'</div>';
  if(venc&&_mesAnt(venc)&&kind!=='avulsaRec')h+='<button class="btn sec" onclick="pagarRapido(\''+kind+'\',\''+id+'\',\''+(ym||'')+'\',1)">Já tinha pago em '+mesNome(ymOf(venc))+' (não mexe no saldo)</button>';
  return h}
 function maisOpcoes(inner,txt){var k='pm'+Math.random().toString(36).slice(2,7);return '<button class="btn sec" onclick="this.style.display=\'none\';document.getElementById(\''+k+'\').style.display=\'\'">'+(txt||'Outro valor, outra data ou outra conta')+'</button><div id="'+k+'" style="display:none">'+inner+'</div>'}
@@ -1612,7 +1613,7 @@ function abrirSemana(kind,id,sem,form){if(kind==='carro')return abrirSemanaCarro
  if(semAj(id,sem).apagada&&!rs.length)return abrirApagada('renda',id,sem);
  var h='<h3>'+esc(o.nome)+' · semana de '+dlab(sem)+'</h3><div class="sub">Valor combinado: '+c2s(contrato)+'</div>';
  if(precisaConta())return;
- if(!l&&!form)return abrir(h+'<button class="btn" style="font-size:17px;padding:16px;margin-top:12px" onclick="receberRenda(\''+id+'\',\''+sem+'\')">✓ Recebi '+c2s(contrato)+' hoje</button><div class="sub" style="text-align:center;margin:-2px 0 6px">cai em '+esc(conta(contaPadrao()).nome)+'</div><button class="btn sec" onclick="abrirSemana(\'renda\',\''+id+'\',\''+sem+'\',1)">Recebi outro valor ou em outro dia</button><button class="btn sec" onclick="abrirUni(\'renda\',\''+id+'\',\''+sem+'\');uniModo(\'data\')">📅 Mudar a data</button><button class="btn sec" onclick="abrirUni(\'renda\',\''+id+'\',\''+sem+'\');uniModo(\'valor\')">Mudar o valor desta semana</button><button class="btn sec" style="color:var(--red)" onclick="abrirUni(\'renda\',\''+id+'\',\''+sem+'\');uniModo(\'apagar\')">🗑 Apagar esta cobrança</button><button class="btn sec" onclick="fechar()">Fechar</button>');
+ if(!l&&!form)return abrir(h+'<button class="btn" style="font-size:17px;padding:16px;margin-top:12px" onclick="receberRenda(\''+id+'\',\''+sem+'\')">✓ Recebi '+c2s(contrato)+' hoje</button><div class="sub" style="text-align:center;margin:8px 0 6px">cai em '+esc(conta(contaPadrao()).nome)+'</div><button class="btn sec" onclick="abrirSemana(\'renda\',\''+id+'\',\''+sem+'\',1)">Recebi outro valor ou em outro dia</button><button class="btn sec" onclick="abrirUni(\'renda\',\''+id+'\',\''+sem+'\');uniModo(\'data\')">📅 Mudar a data</button><button class="btn sec" onclick="abrirUni(\'renda\',\''+id+'\',\''+sem+'\');uniModo(\'valor\')">Mudar o valor desta semana</button><button class="btn sec" style="color:var(--red)" onclick="abrirUni(\'renda\',\''+id+'\',\''+sem+'\');uniModo(\'apagar\')">🗑 Apagar esta cobrança</button><button class="btn sec" onclick="fechar()">Fechar</button>');
  h+=fMoney('sVal','Quanto entrou',l?l.valor:contrato)+fSel('sConta','Em qual conta caiu',optContas(),l?l.meio:contaPadrao())+fData('sData','Data que caiu',l?l.data:(sem<=hoje()?hoje():sem))+
   '<button class="btn" onclick="salvarSemana(\''+kind+'\',\''+id+'\',\''+sem+'\')">'+(l?'Salvar alteração':'Registrar recebimento')+'</button>'+(l?'<button class="btn red" onclick="desfazer(\''+l.id+'\')">Apagar este recebimento</button>':'');
  abrir(h+'<button class="btn sec" onclick="fechar()">Cancelar</button>')}
@@ -2212,10 +2213,10 @@ function catsFatCard(cids,ym,volta,key){var r=catsFat(cids,ym),sd=semDetFat(cids
  h+=ks.map(function(k){var v=r.porCat[k],pc=tot?v/tot*100:0;return '<div class="catr tap" onclick="'+volta+'abrirCatFat(\''+_qCat(k)+'\',\''+key+'\')"><div class="kv"><span>'+icCat(k)+' '+esc(k)+'</span><b>'+c2s(v)+' <span class="sub">'+(pc>0&&pc<1?'<1':Math.round(pc))+'%</span></b></div><div class="cb"><i style="width:'+Math.max(2,pc)+'%"></i></div></div>'}).join('');
  if(sd>0){var pc=sd/tot*100;h+='<div class="catr"><div class="kv"><span>❔ Sem detalhe</span><b>'+c2s(sd)+' <span class="sub">'+(pc<1?'<1':Math.round(pc))+'%</span></b></div><div class="cb"><i style="width:'+Math.max(2,pc)+'%;background:var(--tx3)"></i></div><div class="sub" style="margin-top:2px">o banco cobra, mas as compras não estão lançadas</div></div>'}
  return h+'</div>'}
-function linhaItemFat(i,volta,mostraCartao){var cat=catItemFat(i),cl=i.kind==='lanc'&&precisaClass(i.l),c=mostraCartao?cartao(mostraCartao):null;
+function linhaItemFat(i,volta,mostraCartao,semCat){var cat=catItemFat(i),cl=i.kind==='lanc'&&precisaClass(i.l),c=mostraCartao?cartao(mostraCartao):null;
  var on=volta+(i.kind==='lanc'?(cl?"classUm('"+i.l.id+"')":"abrirLanc('"+i.l.id+"')"):"abrirFixa('"+i.f.id+"')");
- var sub=[dcurto(i.data)];if(c)sub.push('💳 '+c.nome);if(i.n>1)sub.push(i.i+'/'+i.n);if(i.kind==='fixa')sub.push('conta fixa');
- return '<div class="rn tap'+(i.pai?' muted':'')+'" onclick="'+on+'"><div class="bub '+(i.pai?'off':'out')+'">'+(i.pai?'↩️':icCat(cat))+'</div><div class="g"><div class="t">'+esc(i.nome)+'</div><div class="s">'+esc(sub.join(' · '))+' · '+(i.pai?'do seu pai':cl?'<span class="pill inf">classificar</span>':esc(cat))+'</div></div><div class="v">'+c2s(i.v)+'</div></div>'}
+ var sub=['<b class="dt">'+esc(dcurto(i.data))+'</b>'],o=i.l||i.f||{};if(c)sub.push(meioTag({meio:c.id,cartaoSub:o.cartaoSub}));else if(o.cartaoSub)sub.push(esc(o.cartaoSub));if(i.n>1)sub.push('parcela '+i.i+' de '+i.n);if(i.kind==='fixa')sub.push('conta fixa');if(i.pai)sub.push('do seu pai');else if(cl)sub.push('<span class="pill inf">classificar</span>');else if(!semCat)sub.push(esc(cat));
+ return '<div class="rn tap'+(i.pai?' muted':'')+'" onclick="'+on+'"><div class="bub '+(i.pai?'off':'out')+'">'+(i.pai?'↩️':icCat(cat))+'</div><div class="g"><div class="t">'+esc(i.nome)+'</div><div class="s">'+sub.join(' · ')+'</div></div><div class="v">'+c2s(i.v)+'</div></div>'}
 function abrirCatFat(cat,key){var p=key.split('|'),cid=p[0],ym=p[1],cids=cid?[cid]:viv(S.cartoes).map(function(c){return c.id});
  var r=catsFat(cids,ym),its=r.its.filter(function(o){return o.cat===cat}),tot=soma(its,function(o){return o.i.v}),c=cid?cartao(cid):null,tt=r.tot+semDetFat(cids,ym);
  its.sort(function(a,b){return a.i.data<b.i.data?1:a.i.data>b.i.data?-1:0});
@@ -2228,8 +2229,8 @@ function linhaFixa(f,ym,ativa){var x=fixaMes(f,ym),o=S.fixasMes[x.k]||{},car=f.c
  sub.push(!ativa?(f.dia?'todo dia '+f.dia:'dia a confirmar'):f.dia||x.dataMudada?dcurto(x.due):'dia a confirmar');if(ativa&&parcTxt(f,ym))sub.push('parcela '+parcTxt(f,ym));
  if(!ativa)st=f.inicio&&f.inicio>ym?'começa em '+mesNome(f.inicio).split(' ')[0]:'terminou'+(f.fim?' em '+mesNome(f.fim).split(' ')[0]:'');
  else if(o.apagada)st='apagada só neste mês';
- else if(k)st='💳 na fatura do '+esc(k.nome);
- else if(x.resta<=0)st='<b class="pos">pago ✓</b>';
+ else if(k)st='<span class="mt"><i style="background:'+_corSol(k)+'"></i>na fatura do '+esc(k.nome)+'</span>';
+ else if(x.resta<=0)st='<b class="pos nw">pago'+pagoEm({kind:'fixa',id:f.id,ym:ym},x.due)+' ✓</b>';
  else if(x.pago>0)st='<b class="neg">falta '+c2s(x.resta)+'</b>';
  else st=x.due<t?'<span class="neg">'+faltaTxt(x.due)+'</span>':'<b class="ft'+(diffD(t,x.due)<=3?' perto':'')+'">'+faltaTxt(x.due)+'</b>';
  if(car)sub.push(esc(car.nome.split(' ')[0]));
@@ -2294,8 +2295,18 @@ function vGastos(){var cs=comprasMes(M),meu=cs.filter(function(x){return !x.pai}
  ord.forEach(function(d){var dt=soma(dias[d].filter(function(x){return !x.pai}),function(x){return x.v});
   h+='<div class="gday'+(d===hoje()?' hoje':'')+'"><b>'+esc(diaLongo(d))+'</b><span>'+(dt?c2s(dt):'')+'</span></div><div class="card cn">'+dias[d].map(linhaCompra).join('')+'</div>'});
  return h}
-function linhaCompra(x){var l=x.l,sub=[nomeMeioCurto(l.meio)||'conta'];if(x.n>1)sub.push(x.n+'x de '+c2s(l.vParc!=null?l.vParc:parcV(x.v,x.n,0)));
- var cl=precisaClass(l);return '<div class="rn tap'+(x.pai?' muted':'')+'" onclick="'+(cl?"classUm('"+l.id+"')":"abrirLanc('"+l.id+"')")+'"><div class="bub '+(x.pai?'off':'out')+'">'+(x.pai?'↩️':icCat(x.cat))+'</div><div class="g"><div class="t">'+esc(String(l.desc||'').trim()||(x.pai?'Compra do seu pai':'(sem nome)'))+'</div><div class="s">'+esc(sub.join(' · '))+' · '+(x.pai?'do seu pai':cl?'<span class="pill inf">classificar</span>':esc(x.cat)+(subDe(l)?' · '+esc(subDe(l)):''))+'</div></div><div class="v">'+c2s(x.v)+'</div></div>'}
+/* v110 (Hudson 26/12: "não está mostrando as datas dessas compras, nem o cartão"): dentro da categoria a linha começa pelo dia e mostra o cartão; a categoria não se repete */
+function meioTag(l){var c=conta(l.meio);if(c)return viv(S.contas).length>1?'Pix · '+esc(c.nome):'Pix';var k=cartao(l.meio);return k?'<span class="mt"><i style="background:'+_corSol(k)+'"></i>'+esc(k.nome)+(l.cartaoSub?' '+esc(l.cartaoSub):'')+'</span>':'conta'}
+function _linhaC(x,naCat){var l=x.l,cl=precisaClass(l),sub=[],sd=subDe(l);if(naCat)sub.push('<b class="dt">'+esc(dcurto(l.data))+'</b>');sub.push(meioTag(l));if(x.n>1)sub.push(x.n+'x de '+c2s(l.vParc!=null?l.vParc:parcV(x.v,x.n,0)));
+ if(x.pai){if(!naCat)sub.push('do seu pai')}else if(cl)sub.push('<span class="pill inf">classificar</span>');else{if(!naCat)sub.push(esc(x.cat));if(sd)sub.push(esc(sd))}
+ return '<div class="rn tap'+(x.pai?' muted':'')+'" onclick="'+(cl?"classUm('"+l.id+"')":"abrirLanc('"+l.id+"')")+'"><div class="bub '+(x.pai?'off':'out')+'">'+(x.pai?'↩️':icCat(x.cat))+'</div><div class="g"><div class="t">'+esc(String(l.desc||'').trim()||(x.pai?'Compra do seu pai':'(sem nome)'))+'</div><div class="s">'+sub.join(' · ')+'</div></div><div class="v">'+c2s(x.v)+'</div></div>'}
+function linhaCompra(x){return _linhaC(x,false)}
+function linhaCompraD(x){return _linhaC(x,true)}
+/* dia em que foi pago ou recebido de verdade (pode ser diferente do vencimento) */
+function diaPago(x){var ps=[];if(x.kind==='fixa'||x.kind==='fatura'){var k=x.id+'|'+x.ym,tp=x.kind==='fixa'?'pagfixa':'pagfatura';ps=viv(S.lanc).filter(function(l){return l.tipo===tp&&l.ref===k})}
+ else if(x.kind==='carro'||x.kind==='renda')ps=recebSemana(x.kind,x.id,x.sem);else if(x.kind==='avulsa')ps=viv(S.lanc).filter(function(l){return (l.tipo==='pagavulsa'||l.tipo==='recavulsa')&&l.ref===x.id});
+ return ps.filter(function(l){return !l.fora&&l.data}).map(function(l){return l.data}).sort().pop()||''}
+function pagoEm(x,venc){var d=diaPago(x);return d&&d!==venc?' '+dcurto(d):''}
 
 /* ---------- Lançar enxuto ---------- */
 var CAT_TOP=['Alimentação','iFood','Mercado','Combustível','Transporte','Compras','Namorada','Lazer'];
@@ -2452,11 +2463,11 @@ function abrirLancs(ym){ym=ym||ymOf(hoje());var h='<h3>Todos os lançamentos</h3
 /* contas de uma vez só (avulsas) agora na aba Fixas, no fim */
 function avulsasCardFixas(ym){var its=itensMes(ym).filter(function(x){return x.kind==='avulsa'});
  var tp=soma(its.filter(function(x){return x.sinal<0}),function(x){return x.valor});
- var h=secN('Contas de uma vez só'+(tp?' <em>'+c2s(tp)+'</em>':''),its.length?its.map(function(x){return linhaItem(x)}).join(''):'<div class="empty">Nenhuma em '+esc(mesNome(ym).split(' ')[0])+'.</div>');
+ var h=secN('Contas de uma vez só'+(tp?' <em>'+c2s(tp)+'</em>':''),its.length?its.map(function(x){return linhaItem(Object.assign({comData:1},x))}).join(''):'<div class="empty">Nenhuma em '+esc(mesNome(ym).split(' ')[0])+'.</div>');
  return h+'<button class="btn sec" onclick="abrirAvulsa()">+ Conta de uma vez só</button>'}
 (function(){var o=window.vFixas;window.vFixas=vFixas=function(){return o.apply(this,arguments)+avulsasCardFixas(M)}})();
 /* suas categorias (criadas por você): na aba Gastos, abaixo das categorias do mês */
-function catsUserLinha(){var u=(S.catsUser||[]);return '<div class="hr"></div><div class="sub" style="font-weight:650;margin-bottom:6px">Suas categorias</div><div class="chips">'+u.map(function(c){return '<button onclick="abrirCat(\''+esc(c).replace(/'/g,"\\'")+'\',M)">'+icCat(c)+' '+esc(c)+'</button>'}).join('')+'<button onclick="abrirNovaCat()">+ Nova categoria</button></div>'}
+function catsUserLinha(){var u=(S.catsUser||[]);return '<div class="hr"></div><div class="sub" style="font-weight:650;margin-bottom:6px">Suas categorias</div><div class="chips">'+u.map(function(c){return '<button onclick="abrirCatG(\''+_qCat(c)+'\')">'+icCat(c)+' '+esc(c)+'</button>'}).join('')+'<button onclick="abrirNovaCat()">+ Nova categoria</button></div>'}
 
 /* ===== Hudson 16/11: tipo dentro de Carros (Carros é amplo demais) ===== */
 var SUBCATS={'Carros':['Peças','Mão de obra','Estacionamento','Lavagem','Pedágio','Acessórios','Outros']};
@@ -2631,13 +2642,14 @@ function abrirCat(cat,ym){ym=ym||M;window._CATV={c:cat,ym:ym};var its=catItens(c
   '<div class="kv sub" style="margin-top:6px"><span>Média por mês</span><span>'+c2s(Math.round(soma(ms,function(x){return x[1]})/6))+'</span></div></div>';
  if(catDoUser(cat))h+='<button class="btn sec" onclick="catRenomear()">Renomear categoria</button><button class="btn sec" style="color:var(--red)" onclick="catApagar()">Apagar categoria</button>';
  h+='<button class="btn sec" onclick="fechar()">Fechar</button>';abrir(h)}
-function catRenomear(){var c=_CATV.c,h='<h3>Renomear</h3><div class="f"><label>Nome</label><input id="catNome" value="'+esc(c)+'" autocomplete="off"></div><button class="btn" onclick="catRenomearOk()">Salvar</button><button class="btn sec" onclick="abrirCat(_CATV.c,_CATV.ym)">Voltar</button>';abrir(h)}
+function catVolta(){if(_CATV.g)abrirCatG(_CATV.c);else abrirCat(_CATV.c,_CATV.ym)}
+function catRenomear(){var c=_CATV.c,h='<h3>Renomear</h3><div class="f"><label>Nome</label><input id="catNome" value="'+esc(c)+'" autocomplete="off"></div><button class="btn" onclick="catRenomearOk()">Salvar</button><button class="btn sec" onclick="catVolta()">Voltar</button>';abrir(h)}
 function catRenomearOk(){var a=_CATV.c,n=catNomeLimpo(val('catNome'));if(!n){toast('Escreva o nome');return}if(n===a)return abrirCat(a,_CATV.ym);
  if(CATS.some(function(c){return c!==a&&c.toLowerCase()===n.toLowerCase()})){toast('Já existe uma categoria com esse nome');return}
  var i=S.catsUser.indexOf(a);if(i>=0)S.catsUser[i]=n;[S.lanc,S.fixas,S.avulsas].forEach(function(L){(L||[]).forEach(function(x){if(x.cat===a){x.cat=n;x.at=Date.now()}})});
  save();catsSync();render();toast('Renomeada para '+n);abrirCat(n,_CATV.ym)}
 function catApagar(){var a=_CATV.c,n=0;[S.lanc,S.fixas,S.avulsas].forEach(function(L){(L||[]).forEach(function(x){if(x.cat===a&&!x.del)n++})});
- var h='<h3>Apagar "'+esc(a)+'"?</h3><div class="sub" style="margin:6px 0 14px">'+(n?n+' gasto'+(n!==1?'s':'')+' desta categoria passa'+(n!==1?'m':'')+' para "Outros". Nenhum valor muda.':'Nenhum gasto usa esta categoria.')+'</div><button class="btn" style="background:var(--red)" onclick="catApagarOk()">Apagar</button><button class="btn sec" onclick="abrirCat(_CATV.c,_CATV.ym)">Voltar</button>';abrir(h)}
+ var h='<h3>Apagar "'+esc(a)+'"?</h3><div class="sub" style="margin:6px 0 14px">'+(n?n+' gasto'+(n!==1?'s':'')+' desta categoria passa'+(n!==1?'m':'')+' para "Outros". Nenhum valor muda.':'Nenhum gasto usa esta categoria.')+'</div><button class="btn" style="background:var(--red)" onclick="catApagarOk()">Apagar</button><button class="btn sec" onclick="catVolta()">Voltar</button>';abrir(h)}
 function catApagarOk(){var a=_CATV.c;S.catsUser=S.catsUser.filter(function(c){return c!==a});[S.lanc,S.fixas,S.avulsas].forEach(function(L){(L||[]).forEach(function(x){if(x.cat===a){x.cat='Outros';x.at=Date.now()}})});
  save();catsSync();fechar();render();toast('Categoria apagada')}
 function abrirNovaCat(){abrir('<h3>Nova categoria</h3><div class="sub">Ex.: Namorada, Pet, Faculdade. Aparece na hora de lançar um gasto.</div><div class="f" style="margin-top:10px"><label>Nome</label><input id="catNova" autocomplete="off" placeholder="Nome da categoria"></div><button class="btn" onclick="var n=criarCategoria(val(\'catNova\'));if(n){fechar();render()}">Criar</button><button class="btn sec" onclick="fechar()">Cancelar</button>');setTimeout(function(){try{document.getElementById('catNova').focus()}catch(e){}},250)}
@@ -3344,8 +3356,8 @@ function vGastos(){var cs=comprasMes(M),meu=cs.filter(function(x){return !x.pai}
  h+='</div>';
  if(ks.length){var fora=['Alimentação','iFood','Saídas'].filter(function(k){return por[k]}),vf=soma(fora,function(k){return por[k]});
   h+='<div class="gxIns">'+(vf>0?ico('food')+'<span>Comer fora ('+esc(fora.join(', ').replace(/, ([^,]*)$/,' e $1'))+') somou <b>'+c2s(vf)+'</b>, '+Math.round(vf/tot*100)+'% do que você gastou.</span>':ico('spark')+'<span>O que mais pesou: <b>'+esc(ks[0])+'</b>, '+c2s(por[ks[0]])+' ('+Math.round(por[ks[0]]/tot*100)+'%).</span>')+'</div>';
-  h+='<div class="gxC">'+ks.map(function(k,i){var pc=tot?por[k]/tot*100:0,n=lst[k].length;return '<div class="gxCat'+(GXO[M+'|'+k]?' open':'')+(i>=5&&!todas?' gxFora':'')+'" data-k="'+esc(k)+'"><button class="gxH" onclick="gxAbre('+i+')"><span class="dot" style="background:'+GXT[Math.min(i,5)]+'"></span><span class="bub">'+icCat(k)+'</span><span class="g"><span class="t">'+esc(k)+'</span><span class="s">'+n+' compra'+(n>1?'s':'')+'</span></span><span class="v">'+c2s(por[k])+'<small>'+(pc>0&&pc<1?'<1':Math.round(pc))+'%</small></span></button><div class="gxD"><div>'+lst[k].map(linhaCompra).join('')+'</div></div></div>'}).join('')+
-   (pai.length?'<div class="gxCat'+(GXO[M+'|_pai']?' open':'')+(todas?'':' gxFora')+'" data-k="_pai"><button class="gxH" onclick="gxAbre(-1)"><span class="dot" style="background:transparent;border:1px solid rgba(255,255,255,.3)"></span><span class="bub">↩️</span><span class="g"><span class="t">Compras do seu pai</span><span class="s">ele devolve · não conta no seu gasto</span></span><span class="v">'+c2s(soma(pai,function(x){return x.v}))+'</span></button><div class="gxD"><div>'+pai.map(linhaCompra).join('')+'</div></div></div>':'')+(todas?'':'<button type="button" class="gxMais" onclick="gxTudo()">Ver mais '+(ks.length-5)+' categorias</button>')+'</div>'}
+  h+='<div class="gxC">'+ks.map(function(k,i){var pc=tot?por[k]/tot*100:0,n=lst[k].length;return '<div class="gxCat'+(GXO[M+'|'+k]?' open':'')+(i>=5&&!todas?' gxFora':'')+'" data-k="'+esc(k)+'"><button class="gxH" onclick="gxAbre('+i+')"><span class="dot" style="background:'+GXT[Math.min(i,5)]+'"></span><span class="bub">'+icCat(k)+'</span><span class="g"><span class="t">'+esc(k)+'</span><span class="s">'+n+' compra'+(n>1?'s':'')+'</span></span><span class="v">'+c2s(por[k])+'<small>'+(pc>0&&pc<1?'<1':Math.round(pc))+'%</small></span></button><div class="gxD"><div>'+'<button type="button" class="gxMm" onclick="abrirCatG(\''+_qCat(k)+'\')">Ver mês a mês ›</button>'+lst[k].map(linhaCompraD).join('')+'</div></div></div>'}).join('')+
+   (pai.length?'<div class="gxCat'+(GXO[M+'|_pai']?' open':'')+(todas?'':' gxFora')+'" data-k="_pai"><button class="gxH" onclick="gxAbre(-1)"><span class="dot" style="background:transparent;border:1px solid rgba(255,255,255,.3)"></span><span class="bub">↩️</span><span class="g"><span class="t">Compras do seu pai</span><span class="s">ele devolve · não conta no seu gasto</span></span><span class="v">'+c2s(soma(pai,function(x){return x.v}))+'</span></button><div class="gxD"><div>'+pai.map(linhaCompraD).join('')+'</div></div></div>':'')+(todas?'':'<button type="button" class="gxMais" onclick="gxTudo()">Ver mais '+(ks.length-5)+' categorias</button>')+'</div>'}
  else h+='<div class="vazio">Nenhuma compra lançada em '+esc(nm)+'.</div>';
  if(todas)h+='<div class="card">'+catsUserLinha().replace('<div class="hr"></div>','')+'</div>';
  /* v109 (Hudson 23/12): a lista do que foi comprado, dia por dia, voltou para baixo das categorias (tinha sumido quando a aba foi refeita) */
@@ -3574,12 +3586,13 @@ function lcPergHtml(){var n=NU,c=n&&n.carro?carro(n.carro):null;if(!c)return '';
   if(o)o.outerHTML='<a class="lcOutro" style="color:#FF8A84" onclick="nuApagar()">Apagar este lançamento</a>'}
  else if(o)o.outerHTML='<div class="lcRow" style="justify-content:center;flex-wrap:wrap;margin-top:14px"><button onclick="NL=null;novoLanc(\'reembolso\')">Reembolso do pai</button><button onclick="NL=null;novoLanc(\'emprestimo\')">Empréstimo</button><button onclick="NL=null;novoLanc(\'transf\')">Transferência</button><button onclick="abrirPagFat()">Pagar fatura</button></div>'}})();
 (function(){var e0=lcEfeitoJa;lcEfeitoJa=function(){if(!(NU&&NU.edit))return e0.apply(this,arguments);var el=document.getElementById('lcEf');if(!el)return;var n=NU,saiu=n.tipo==='out',card=saiu&&ehCartao(n.meio);
- if(card){var c=cartao(n.meio),ym=faturaDe(c,n.data||hoje()),fx=fatura(c.id,ym);el.innerHTML='Fica na fatura de <b>'+esc(mesSo0(ym))+'</b>, que vence '+esc(dcurto(fx.vence))+'.'+((+n.parc||1)>1?' Em '+n.parc+'x.':'')+(n.de==='pai'?' É do seu pai: ele devolve.':'')}
+ if(card){var c=cartao(n.meio),ym=faturaDe(c,n.data||hoje()),fx=fatura(c.id,ym);el.innerHTML='Compra de <b>'+esc(dcurto(n.data||hoje()))+'</b>, na fatura de <b>'+esc(mesSo0(ym))+'</b>, que vence '+esc(dcurto(fx.vence))+'.'+((+n.parc||1)>1?' Em '+n.parc+'x.':'')+(n.de==='pai'?' É do seu pai: ele devolve.':'')}
  else el.innerHTML=(saiu?'Saiu da conta em ':'Entrou na conta em ')+'<b>'+esc(dcurto(n.data))+'</b>.'}})();
 editarUnico=function(l){var m=conta(l.meio)||cartao(l.meio);
  NU={id:l.id,edit:true,tipo:l.tipo==='entrada'?'in':'out',desc:l.desc||'',valor:l.valor,data:l.data,feito:true,carro:l.carro&&carro(l.carro)?l.carro:'',meio:m&&!m.del?l.meio:contaPadrao(),meioBase:l.meio,parc:+l.parc||1,de:l.de==='pai'?'pai':'eu',
   cat:l.cat&&l.cat!=='A classificar'?l.cat:'',sub:l.sub||'',subMan:!!l.sub,catMan:true,meioMan:true,deMan:true,carroMan:true,verCats:false,pal:null,orig:l.orig||'',foraGestao:!!l.foraGestao};
- LC={cent:Math.max(0,Math.round(l.valor||0)),mais:false,todas:false};lcDesenha()};
+ LC={cent:Math.max(0,Math.round(l.valor||0)),mais:false,todas:false};lcDesenha();lcMostraEsc();setTimeout(lcMostraEsc,60)};
+function lcMostraEsc(){['lcCats','lcMeios'].forEach(function(k){var r=document.getElementById(k),b=r&&r.querySelector('button.on');if(!b)return;var a=r.getBoundingClientRect(),c=b.getBoundingClientRect();if(c.left<a.left+12||c.right>a.right-12)r.scrollLeft+=c.left-a.left-(a.width-c.width)/2})}
 
 /* ---------- JANELA DE CADA ITEM (semanal, fixa, renda, conta de uma vez só) ---------- */
 uniDesenha=function(){var u=U,rec=u.sinal>0,av=u.kind==='avulsa',pg=soma(u.pags,function(l){return l.valor}),md=u.modo||'',tot=pg+u.resta,ok=u.resta<=0;
@@ -3722,14 +3735,15 @@ abrirUsarHoje=function(){var r=rankCartoes(),top=r.filter(function(x){return !x.
  abrir(h)};
 
 /* ---------- CATEGORIA (Gastos) ---------- */
-abrirCatG=function(cat){var ms=[];for(var k=5;k>=0;k--){var y=addM(M,-k);ms.push([y,soma(comprasMes(y).filter(function(x){return !x.pai&&x.cat===cat}),function(x){return x.v})])}
+abrirCatG=function(cat){window._CATV={c:cat,ym:M,g:1};var ms=[];for(var k=5;k>=0;k--){var y=addM(M,-k);ms.push([y,soma(comprasMes(y).filter(function(x){return !x.pai&&x.cat===cat}),function(x){return x.v})])}
  var its=comprasMes(M).filter(function(x){return !x.pai&&x.cat===cat}),tot=soma(its,function(x){return x.v});
  var h='<div class="sxT">'+icCat(cat)+' '+esc(cat)+'</div><div class="sxS">'+esc(capi(mesNome(M)))+' · pela data da compra</div>';
  h+=sxHero('Gasto no mês',tot,its.length+' compra'+(its.length!==1?'s':''));
  if(SUBCATS[cat]&&its.length){var ps={};its.forEach(function(x){var k=subDe(x.l)||'Sem tipo';ps[k]=(ps[k]||0)+x.v});var pk=Object.keys(ps).sort(function(a,b){return ps[b]-ps[a]});
   h+=sxSec('Por tipo',pk.map(function(k){var pc=tot?ps[k]/tot*100:0;return '<div class="catr"><div class="kv"><span>'+esc(k)+'</span><b>'+c2s(ps[k])+' <span class="sub">'+Math.round(pc)+'%</span></b></div><div class="cb"><i style="width:'+Math.max(2,pc)+'%"></i></div></div>'}).join(''))}
- h+=sxLista('Compras',its.map(linhaCompra),8,its.length?String(its.length):'','Nada nesta categoria.','Ver todas');
- h+=sxSec('Últimos 6 meses',sxMini(ms,M,null));
+ h+=sxLista('Compras',its.map(linhaCompraD),8,its.length?String(its.length):'','Nada nesta categoria.','Ver todas');
+ h+=sxSec('Últimos 6 meses',sxMini(ms,M,function(y){return "M='"+y+"';render();abrirCatG('"+_qCat(cat)+"')"}));
+ if(catDoUser(cat))h+='<button class="btn sec" style="margin-top:16px" onclick="catRenomear()">Renomear categoria</button><button type="button" class="sxLk red" onclick="catApagar()">Apagar categoria</button>';
  abrir(h)};
 abrirCat=function(cat,ym){ym=ym||M;window._CATV={c:cat,ym:ym};var its=catItens(cat,ym),cm=catsMes(ym).c[cat]||0,resto=cm-soma(its,function(x){return x.v});
  var h='<div class="sxT">'+esc(cat)+'</div><div class="sxS">'+esc(capi(mesNome(ym)))+'</div>';
@@ -3745,7 +3759,7 @@ abrirCatFat=function(cat,key){var p=key.split('|'),cid=p[0],ym=p[1],cids=cid?[ci
  its.sort(function(a,b){return a.i.data<b.i.data?1:a.i.data>b.i.data?-1:0});
  var h='<div class="sxT">'+icCat(cat)+' '+esc(cat)+'</div><div class="sxS">'+(c?'Fatura '+esc(c.nome):'Todos os cartões')+' · '+esc(mesNome(ym))+'</div>';
  h+=sxHero('Nesta fatura',tot,its.length+' ite'+(its.length!==1?'ns':'m')+(tt?' · '+Math.round(tot/tt*100)+'% '+(c?'da sua parte':'dos cartões'):''));
- h+=sxLista('',its.map(function(o){return linhaItemFat(o.i,"filho('abrirCatFat','"+_qCat(cat)+"','"+key+"');",cid?null:o.cid)}),10,'','Nada nesta categoria.','Ver todas');
+ h+=sxLista('',its.map(function(o){return linhaItemFat(o.i,"filho('abrirCatFat','"+_qCat(cat)+"','"+key+"');",cid?null:o.cid,true)}),10,'','Nada nesta categoria.','Ver todas');
  abrir(h)};
 
 /* ---------- TODOS OS LANÇAMENTOS: separados por dia, com filtro ---------- */
@@ -3759,7 +3773,7 @@ abrirLancs=function(ym){ym=ym||ymOf(hoje());
  h+='<div class="sxS" style="text-align:center;margin-top:10px">entrou <b class="pos">+'+c2s(ein)+'</b> · saiu <b>−'+c2s(eout)+'</b> · '+ls.length+' lançamento'+(ls.length!==1?'s':'')+'</div>';
  if(!vs.length)h+='<div class="card" style="margin-top:12px"><div class="empty">Nenhum lançamento neste mês.</div></div>';
  var dias={},ord=[];vs.forEach(function(l){if(!dias[l.data]){dias[l.data]=[];ord.push(l.data)}dias[l.data].push(l)});
- ord.forEach(function(d){h+='<div class="sxDia">'+esc(diaLongo(d))+'</div><div class="sxBox">'+dias[d].map(function(l){var sg=sinal(l);return '<div class="row tap" onclick="filho(\'abrirLancs\',\''+ym+'\');abrirLanc(\''+l.id+'\')"><div class="bub '+(sg>0?'in':sg<0?'out':'card')+'">'+icone({kind:'lanc',id:l.id,titulo:descLanc(l),sinal:sg})+'</div><div class="g"><div class="t">'+esc(descLanc(l))+'</div><div class="s">'+esc(nomeMeio(l))+'</div></div><div class="v '+(sg>0?'pos':'')+'">'+(sg>0?'+':sg<0?'−':'')+c2s(Math.abs(l.valor)).replace('−','')+'</div></div>'}).join('')+'</div>'});
+ ord.forEach(function(d){h+='<div class="sxDia">'+esc(diaLongo(d))+'</div><div class="sxBox">'+dias[d].map(function(l){var sg=sinal(l);return '<div class="row tap" onclick="filho(\'abrirLancs\',\''+ym+'\');abrirLanc(\''+l.id+'\')"><div class="bub '+(sg>0?'in':sg<0?'out':'card')+'">'+(l.tipo==='gasto'&&l.de!=='pai'&&l.cat&&l.cat!=='A classificar'?icCat(l.cat):icone({kind:'lanc',id:l.id,titulo:descLanc(l),sinal:sg}))+'</div><div class="g"><div class="t">'+esc(descLanc(l))+'</div><div class="s">'+(l.tipo==='gasto'?(l.de==='pai'?'Do seu pai':esc(l.cat||'Sem categoria'))+' · '+meioTag(l):esc(nomeMeio(l)))+'</div></div><div class="v '+(sg>0?'pos':'')+'">'+(sg>0?'+':sg<0?'−':'')+c2s(Math.abs(l.valor)).replace('−','')+'</div></div>'}).join('')+'</div>'});
  var sh=document.getElementById('sheet'),ab=document.getElementById('ov').classList.contains('open');abrir(h);if(ab&&sh)sh.scrollTop=0};
 
 /* ---------- DETALHE DO CARRO ---------- */
@@ -3785,9 +3799,9 @@ vAgenda=function(){if(['tudo','entradas','saidas'].indexOf(AG)<0)AG='tudo';
  var dias={},ord=[];xs.forEach(function(x){var d=x.semData?'zz':x.data;if(!dias[d]){dias[d]=[];ord.push(d)}dias[d].push(x)});
  function dia(d){var sd=d!=='zz'&&d>=t&&p.saldo!=null&&p.dias[d]?p.dias[d].saldo:null;
   var s='<div class="gday'+(d===t?' hoje':'')+'"><b>'+(d==='zz'?'Sem data':esc(diaLongo(d)))+'</b><span'+(sd!=null&&sd<0?' class="neg"':'')+'>'+(sd!=null?'saldo '+c2s(sd):'')+'</span></div><div class="card cn">';
-  dias[d].forEach(function(x){var fp=ehFatIt(x)&&x.pai>0,st=x.status==='pago'?(x.sinal>0?'recebido':'pago'):(x.data<t&&x.resta>0?'<span class="neg">'+(x.sinal>0?'atrasado':'em aberto')+'</span>':(x.cert==='incerta'?'incerto':''));
+  dias[d].forEach(function(x){var fp=ehFatIt(x)&&x.pai>0,st=x.kind==='lanc'&&x.sinal<0&&!x.adfat?(function(){var l=porId(S.lanc,x.id)||{};return l.tipo==='gasto'?meioTag(l)+' · '+esc(l.cat||'Sem categoria')+(subDe(l)?' · '+esc(subDe(l)):''):''})():x.status==='pago'?(x.sinal>0?'recebido':'pago')+(x.antes>0?'':pagoEm(x,x.data)):(x.data<t&&x.resta>0?'<span class="neg">'+(x.sinal>0?'atrasado':'em aberto')+'</span>':(x.cert==='incerta'?'incerto':''));
    if(fp)st=(st?st+' · ':'')+'sua parte · seu pai '+c2s(x.pai);
-   if(x.kind==='fatura'&&x.antes>0)st=(st?st+' · ':'')+c2s(x.antes)+' pago em '+mesSo(x.antesYm);
+   if(x.kind==='fatura'&&x.antes>0)st=(st?st+' · ':'')+c2s(x.antes)+(diaPago(x)&&ymOf(diaPago(x))===x.antesYm?' em '+dcurto(diaPago(x)):' pago em '+mesSo(x.antesYm));
    if(x.kind==='fatura'&&x.aEntrar>0)st=(st?st+' · ':'')+'inclui '+c2s(x.aEntrar)+' de fixas que ainda vão entrar';
    s+=rowN(x,{sub:st,v:fp?(x.status==='pago'||!(suaR(x)>0)?suaV(x):suaR(x)):(x.status==='pago'?x.valor:(x.resta>0?x.resta:x.valor))})});
   return s+'</div>'}
@@ -3996,7 +4010,7 @@ function vParc(){var h=segCT(),ms=parcMeses();if(!ms.length)return h+'<div class
   '<div class="pcLg">'+(mq?'<span>compras</span><span class="m">maquininha '+c2s(mq)+'</span>':'')+'<em>em mil reais</em></div>'+'<div style="height:10px"></div></div>';
  var cai=soma(s.fim,function(f){return f.v});
  h+=secN(esc(capi(mesNome(s.ym)))+' <em>'+c2s(s.v)+'</em>',s.fim.length?'<div class="sub" style="padding:10px 0 4px;line-height:1.45">'+(s.fim.length===1?'Acaba 1 parcela':'Acabam '+s.fim.length+' parcelas')+': '+(nx?'<b style="color:var(--tx)">'+c2s(cai)+'</b> a menos por mês a partir de '+esc(mesSo0(nx.ym))+'.':'é a última.')+'</div>'+
-   s.fim.slice().sort(function(a,b){return b.v-a.v}).map(function(f){return '<div class="rn tap" onclick="abrirLanc(\''+f.id+'\')"><div class="g"><div class="t">'+esc(f.nome)+'</div><div class="s">'+f.n+'x · '+esc(f.c)+'</div></div><div class="v">'+c2s(f.v)+'</div></div>'}).join(''):'<div class="sub" style="padding:12px 0">Nenhuma parcela acaba neste mês.</div>');
+   s.fim.slice().sort(function(a,b){return b.v-a.v}).map(function(f){return '<div class="rn tap" onclick="abrirLanc(\''+f.id+'\')"><div class="g"><div class="t">'+esc(f.nome)+'</div><div class="s">'+(function(){var l=porId(S.lanc,f.id)||{};return meioTag(l)+' · '+f.n+'x'+(l.data?' · comprado '+esc(dcurto(l.data)):'')})()+'</div></div><div class="v">'+c2s(f.v)+'</div></div>'}).join(''):'<div class="sub" style="padding:12px 0">Nenhuma parcela acaba neste mês.</div>');
  return h}
 
 /* ---------- lançar: parcelado mostra até quando vai, e quando vale a pena esperar ---------- */
@@ -4252,5 +4266,13 @@ try{render()}catch(e){}
 </script>
 
 
+<style id="v110css">
+/* ===== v110 (Hudson 26/12/2026): dia e cartão em toda compra; nome inteiro, sem cortar com "..." ===== */
+.mt{display:inline-flex;align-items:center;white-space:nowrap;color:var(--tx);opacity:.86}.mt i{width:8px;height:8px;border-radius:50%;flex:none;margin-right:6px}
+.rn .s b.dt{font-weight:600;color:var(--tx);opacity:.86;white-space:nowrap}.nw{white-space:nowrap}
+.rn .t,.row .t,.lvFg .t{white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere;line-height:1.27}.rn .s,.row .s{line-height:1.4}
+.gxMm{display:block;border:0;background:none;color:var(--tx2);font:600 14px/1 inherit;font-family:inherit;min-height:44px;padding:0;text-align:left}
+.kv2{gap:12px}.kv2 b{text-align:right}.gday{gap:12px}.gday span{white-space:nowrap}
+</style>
 </body>
 </html>
